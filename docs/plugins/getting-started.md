@@ -445,13 +445,17 @@ Example:
         public override void Register(IPluginRegistration registration)
         {
             registration
-                .OnCreate<Task>("8c46d6e6-3c25-4b9d-9264-6c0d02b4d2f1")
+                .OnCreate<Task>("00000000-0000-0000-0000-000000000000")
                 .PreOperation()
                 .Synchronous()
                 .Rank(1);
         }
     }
 
+
+The step ID is a placeholder. Generate a new GUID for every step and image (for example `New-Guid`)
+and put it in place before you build and deploy — the registration validator rejects the all-zero
+value, and copying an ID from documentation or another solution takes over that solution's step.
 
 This example shows the basic plugin pattern:
 
@@ -475,7 +479,7 @@ If you don't have early-bound entity types or prefer explicit logical names, you
     public override void Register(IPluginRegistration registration)
     {
         registration
-            .OnCreate("task", "8c46d6e6-3c25-4b9d-9264-6c0d02b4d2f1")
+            .OnCreate("task", "00000000-0000-0000-0000-000000000000")
             .PreOperation()
             .Synchronous()
             .Rank(1);

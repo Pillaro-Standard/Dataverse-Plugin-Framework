@@ -55,20 +55,21 @@ user and in the log. If you use it, mind the predicate:
 > `ThrowWithError(...)` means **"is valid"** (`true` = OK, no throw) — the validator throws when the
 > predicate is `false`, exactly like `WithValidation(...)` and `WithBreakValidation(...)`. It is easy
 > to misread the XML doc ("checks predicate; if it is not valid, throw...") as "predicate = the
-> rejection condition" and write it backwards. Written backwards, the task rejects *every* record,
-> not just the forbidden ones, and the bug is invisible until the plugin actually executes — a fast
+> rejection condition" and write it backwards. Written backwards, the task rejects every allowed
+> record and lets the forbidden ones through, and the bug is invisible until the plugin actually executes — a fast
 > `dotnet build` or the offline `manifest`/`validate` gate cannot catch it, only a real (or
 > deployed-and-tested) execution can.
 
 ```csharp
-// ✅ Correct — predicate is "is valid"; throws only when it's false
-.ThrowWithWarning("First name is a forbidden word.", x => !IsForbidden(x.FirstName))
+// ✅ Correct — predicate is "is valid"; throws only when it's false. The predicate receives the
+// TaskContext, so the record comes from ContextEntity.
+.ThrowWithWarning("First name is a forbidden word.", _ => !IsForbidden(ContextEntity.FirstName))
 ```
 
 ```csharp
-// ❌ Wrong — predicate written as "should reject" instead of "is valid" — this rejects
-// EVERY record, because the predicate is false whenever the name is NOT forbidden
-.ThrowWithWarning("First name is a forbidden word.", x => IsForbidden(x.FirstName))
+// ❌ Wrong — predicate written as "should reject" instead of "is valid": it is false for every
+// allowed name, so allowed names are rejected and forbidden names pass
+.ThrowWithWarning("First name is a forbidden word.", _ => IsForbidden(ContextEntity.FirstName))
 ```
 
 ```csharp

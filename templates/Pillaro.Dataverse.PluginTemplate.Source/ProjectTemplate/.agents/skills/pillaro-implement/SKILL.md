@@ -39,17 +39,23 @@ If either is missing, stop. Tell the developer to add the entity to `EarlyBoundS
    - in `Register(...)`, extend the existing step or add the new one exactly as the plan says. A new
      step or image needs a GUID from the developer — ask, never invent one (PF-REG-002/003).
 3. **Project file** — add every new file to the `Logic` project file (PF-BUILD-007).
-4. **Fast loop** from [`verify.md`](../../../.pillaro/ai/verify.md): build with zero warnings, then
-   `manifest` and `validate`. A non-zero exit code is a stop — fix and repeat. If `validate` fails
+4. **Fast loop** from [`verify.md`](../../../.pillaro/ai/verify.md): build `Logic`, `Plugins` and the
+   test project with zero warnings, then `manifest` from the freshly built `Plugins` DLL and
+   `validate`. A non-zero exit code after any command is a stop — fix and repeat. If `validate` fails
    only because a GUID is still an all-zero placeholder, stop and report which step or image needs
    one.
-5. **Hand over.** Deployment is done by a person (PF-PROC-005). After it, the task's tests and the
+5. **Compare the manifest with the plan.** `validate` checks that the registration is well formed,
+   not that it is the one approved: for every step in the plan's `registration:` block, find it in the
+   manifest with the same entity, message, stage and mode, the planned filtering attributes and
+   images, and the task registered in the planned order — one step per message the task's
+   `RegisterTask<T>(...)` lists (PF-REG-001). Report every difference.
+6. **Hand over.** Deployment is done by a person (PF-PROC-005). After it, the task's tests and the
    tests of every task in `sharesStepWith` are run against the dev environment.
 
 ## Report
 
 - Files changed, and what the plan said for each.
-- The build, `manifest` and `validate` results. If the CLI has only `deploy`, say that `manifest` and
+- The build, `manifest` and `validate` results, and the manifest-to-plan comparison. If the CLI has only `deploy`, say that `manifest` and
   `validate` were skipped.
 - GUIDs still to be supplied, and anything that deviates from the plan, with the reason.
 

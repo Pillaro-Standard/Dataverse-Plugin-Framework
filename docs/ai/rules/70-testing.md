@@ -10,7 +10,7 @@
 | PF-TEST-002 | Create test records through `TestDataService.CreateTestEntity(...)`, not `OrganizationService.Create(...)`. | [testing.md](../../tests/testing.md) |
 | PF-TEST-003 | Test data comes from a repository in `Data/Repositories/` (`IAutoRegisteredTestDataRepository`). | [testing.md](../../tests/testing.md) |
 | PF-TEST-004 | Every test class has `[Trait("Owner", …)]` and `[Trait("Category", nameof(SomeTask))]`. `Owner` is the initials of the developer responsible for the task — ask if you do not know them; never copy a value from an example. | [testing.md](../../tests/testing.md) |
-| PF-TEST-005 | Every new task gets at least one happy-path test and one business-rejection test. | [getting-started.md](../../plugins/getting-started.md) |
+| PF-TEST-005 | Cover the happy path. For each defined business rejection, test the fault and the required message. For tasks with no rejection, cover a relevant skip or no-change case and assert that no unintended write occurred. Never invent a rejection the requirement does not define. | [getting-started.md](../../plugins/getting-started.md) |
 | PF-TEST-006 | Test code has zero warnings, same as production code. | [testing.md](../../tests/testing.md) |
 | PF-TEST-007 | NEVER run integration tests against an environment without explicit instruction to do so. | — |
 | PF-TEST-008 | A business rejection reaches the test as `FaultException<OrganizationServiceFault>` — never `InvalidPluginExecutionException` or `DataverseValidationException`. Assert the type **and** `ex.Detail.Message`. | live-verified |
@@ -33,16 +33,17 @@ These apply whenever you have been given a connection to a real Dataverse enviro
 | PF-ENV-003 | Create data ONLY through `TestDataService.CreateTestEntity(...)`, so cleanup works (PF-TEST-002). |
 | PF-ENV-004 | NEVER delete or modify records you did not create in the current run. |
 | PF-ENV-005 | NEVER run deployment or register an assembly yourself (PF-PROC-005) — you test against what is already deployed. |
-| PF-ENV-006 | Before running integration tests, verify the connected environment against `ExpectedEnvironmentUrl`; stop on mismatch. `TestFixture` does this, but only when the setting is present — if the test settings do not set it, ask the developer to set it before you run anything. Never bypass or remove the check. |
+| PF-ENV-006 | Before running integration tests, verify the connected environment against `ExpectedEnvironmentUrl`; stop on mismatch. `TestFixture` does this only when the setting is present **and** the test project's `Pillaro.Dataverse.PluginFramework.Testing` is new enough to read it (first release after 1.2.2 — it is a separate package from the framework). If either is unverified, stop after the offline build and report what is missing. Never bypass or remove the check. |
 | PF-ENV-007 | A failing integration test is fixed by fixing the task, or escalated to a human. NEVER "fixed" by editing the test to pass. |
 
 ## Test-first for a new task (TDD loop)
 
-1. Write the test(s) for the task's happy path and its business-rejection path **before** the task's
-   `DoExecute()` has real logic (a stub that throws `NotImplementedException`, or simply before the
-   task class exists, is fine).
-2. Run the tests — they fail. That failure is the point: it proves the test actually exercises the
-   new behavior and isn't accidentally passing for an unrelated reason.
+1. Write the task's tests **before** its `DoExecute()` has real logic (a stub that throws
+   `NotImplementedException` is fine): the happy path, each business rejection the plan defines with
+   its exact message, and the skip or no-change cases its preconditions define (PF-TEST-005).
+2. Run the tests — the tests of new behavior fail. That failure is the point: it proves the test
+   actually exercises the new behavior and isn't accidentally passing for an unrelated reason. A
+   no-change test may pass already; that is expected.
 3. Implement the task.
 4. Run the tests again — they pass.
 
@@ -90,7 +91,30 @@ public async Task CreateAccount_WithForbiddenName_ShouldBeRejected()
     var ex = await Assert.ThrowsAsync<FaultException<OrganizationServiceFault>>(() =>
         Task.Run(() => TestDataService.CreateTestEntity(account)));
 
-    Assert.Contains("is a forbidden word", ex.Detail.Message);
+    Assert.Contains("Name is a forbidden word.", ex.Detail.Message);   // the exact approved text
+}
+```
+
+## A task without a rejection: the no-change case (PF-TEST-005)
+
+```csharp
+[Fact]
+public void UpdateAccount_ResubmittingSamePrimaryContact_KeepsEditedAccountEmail()
+{
+    // Arrange: an account whose email was edited after its primary contact was set
+    var contact = TestDataService.GetRepository<ContactRepository>().GetNew(email: "contact@example.test");
+    contact.Id = TestDataService.CreateTestEntity(contact);
+    var account = TestDataService.GetRepository<AccountRepository>().GetNew();
+    account.PrimaryContactId = contact.ToEntityReference();
+    account.Id = TestDataService.CreateTestEntity(account);
+    OrganizationService.Update(new Logic.Account { Id = account.Id, EMailAddress1 = "edited@example.test" });
+
+    // Act: the same primary contact is submitted again
+    OrganizationService.Update(new Logic.Account { Id = account.Id, PrimaryContactId = contact.ToEntityReference() });
+
+    // Assert: nothing was overwritten
+    var updated = TestDataService.Query<Logic.Account>().Where(a => a.Id == account.Id).FirstOrDefault();
+    Assert.Equal("edited@example.test", updated?.EMailAddress1);
 }
 ```
 

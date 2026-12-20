@@ -30,7 +30,9 @@ integration test project, the one that references `Pillaro.Dataverse.PluginFrame
   owner is the developer responsible for the task — ask for the initials, never copy them from an
   example (PF-TEST-004).
 - Method names are the `tests:` names from the approved plan.
-- At least one happy-path test and one business-rejection test per task (PF-TEST-005).
+- Cover the happy path. For each business rejection the plan defines, test the fault and its exact
+  message. For a task with no rejection, cover a skip or no-change case and assert that nothing was
+  written — never invent a rejection (PF-TEST-005).
 - A test is `void` or `async Task`, never `async void`. Every test asserts something. A disabled test uses
   `Skip = "reason"`, never a comment. Limits come from configuration (PF-TEST-014).
 
@@ -54,7 +56,9 @@ integration test project, the one that references `Pillaro.Dataverse.PluginFrame
 - After the act, read the record back from Dataverse by id and assert on that — not on the object
   you sent (PF-TEST-009).
 - A business rejection arrives as `FaultException<OrganizationServiceFault>`. Assert the type and
-  `ex.Detail.Message` with the text from the requirement (PF-TEST-008).
+  that `ex.Detail.Message` contains the complete approved text from the plan (PF-TEST-008).
+- When a rule applies only to a real change, test that resubmitting the same value changes nothing
+  (PF-TASK-009).
 - Asynchronous steps: `await TestDataService.WaitOnAsyncProcess(id)`, then assert
   `GetAsyncProcessResults(id)` succeeded. Never `Thread.Sleep` or `Task.Delay` (PF-TEST-010).
 - A rule that depends on the user's role or business unit is tested with a user who has it and one
@@ -65,9 +69,11 @@ integration test project, the one that references `Pillaro.Dataverse.PluginFrame
 - Only when you are told to, and only against a dedicated dev environment (PF-TEST-007, PF-ENV-001).
 - The connection string comes from user-secrets or an environment variable. Never write it anywhere
   (PF-ENV-002).
-- Before the first run, check that the test settings set `ExpectedEnvironmentUrl`. `TestFixture`
-  then refuses to run against any other environment; without the setting it checks nothing, so ask
-  the developer to set it. Never bypass the check (PF-ENV-006).
+- Before the first run, check two things: the test project's `Pillaro.Dataverse.PluginFramework.Testing`
+  is new enough to implement the check (first release after 1.2.2 — a separate package from the
+  framework), and the test settings set `ExpectedEnvironmentUrl` to the intended dev environment.
+  `TestFixture` then refuses any other environment. If either is unverified, stop after the offline
+  build and report what is missing. Never bypass the check (PF-ENV-006).
 - A failing test is fixed by fixing the task, or reported to a human. Never edit a test until it
   passes (PF-ENV-007). When the test of task A fails with task B's message, the cause is task B or the
   repository default record.
@@ -99,7 +105,7 @@ public class ValidateAccountNameTests(TestFixture<TestAutofacModule> testFixture
         var ex = await Assert.ThrowsAsync<FaultException<OrganizationServiceFault>>(() =>
             Task.Run(() => TestDataService.CreateTestEntity(account)));
 
-        Assert.Contains("is a forbidden word", ex.Detail.Message);
+        Assert.Contains("Name is a forbidden word.", ex.Detail.Message);
     }
 }
 ```

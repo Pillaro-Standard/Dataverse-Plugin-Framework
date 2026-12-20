@@ -6,13 +6,13 @@
 
 | ID | Rule | Source |
 |---|---|---|
-| PF-REG-001 | `RegisterTask(...)` (runtime) and `Register(...)` (deployment) MUST stay aligned — stage, message, entity, mode. Changing one means checking the other. | [plugin-registration-api.md](../../plugins/plugin-registration-api.md) |
+| PF-REG-001 | `RegisterTask(...)` (runtime) and `Register(...)` (deployment) MUST stay aligned — stage, message, entity, mode: every message a `RegisterTask(...)` lists has its own step. Changing one means checking the other, and the generated manifest is compared with the plan — `validate` cannot see a step that was never declared. | [plugin-registration-api.md](../../plugins/plugin-registration-api.md) |
 | PF-REG-002 | Step ID and image ID MUST be non-empty GUIDs; the validator rejects `Guid.Empty` and placeholder patterns. | [plugin-registration-api.md](../../plugins/plugin-registration-api.md) |
 | PF-REG-003 | NEVER invent a GUID without an explicit policy for where it comes from. | — |
 | PF-REG-004 | A synchronous Update step MUST have filtering attributes; prefer `WhenChanged(...)` for readability and typed flow. | [plugin-registration-api.md](../../plugins/plugin-registration-api.md) |
 | PF-REG-005 | Pre-images: PreValidation, PreOperation or PostOperation, never on Create. Post-images: PostOperation only, never on Delete. `WithBothImage(...)`: PostOperation, not Create/Delete. MainOperation (Custom API): no images. | [plugin-registration-api.md](../../plugins/plugin-registration-api.md) |
 | PF-REG-006 | Image keys (entity alias, defaulting to the image name) unique within the pre-image and within the post-image collection of a step; image IDs unique across the manifest. | [plugin-registration-api.md](../../plugins/plugin-registration-api.md) |
-| PF-REG-007 | In `Register(...)` select attributes with typed selectors (`c => c.FirstName`), as `/examples` do; string literals only while the early-bound type does not exist yet. | [plugin-registration-api.md](../../plugins/plugin-registration-api.md) |
+| PF-REG-007 | In `Register(...)` select attributes with typed selectors (`c => c.FirstName`), as `/examples` do. String literals only in the shipped template example; for new code a missing early-bound type is a stop (PF-DATA-007/009). | [plugin-registration-api.md](../../plugins/plugin-registration-api.md) |
 | PF-REG-008 | Always set `WithName(...)`, in the form `{StepPrefix} {entity} {Message} {Stage} {Mode}` (drop entity for custom API/action). An unset name is not managed by deployment. | decision D4, [plugin-registration-api.md — Step Naming](../../plugins/plugin-registration-api.md#step-naming) |
 | PF-REG-009 | The step name describes coordinates, not purpose. Purpose is already carried by the plugin and task class names. | decision D4 |
 | PF-REG-010 | One step per entity × message × stage × mode. A new task with existing coordinates extends that step (filtering attributes and image columns = union of all its tasks); never a duplicate step. | observed in large production solutions |
@@ -40,13 +40,28 @@ RegisterTask<UpdateAddressLabel>(PluginStage.Preoperation, ["Create", "Update"],
 ```
 
 ```csharp
-// Deployment metadata (Register(...)) — same stage, message set, entity, mode
+// Deployment metadata (Register(...)) — one step per message, same stage, entity and mode.
+// Step and image ids come from the developer (PF-REG-003); each step has its own.
 registration
-    .OnUpdate<Contact>("<step-id>")
+    .OnCreate<Contact>("<create-step-id-from-the-developer>")
     .PreOperation()
     .Synchronous()
+    .WithName($"{StepPrefix} contact Create PreOperation Synchronous")
+    .WithFilteringAttributes(c => c.Address1_Line1, c => c.Address1_City /* ... */);
+
+registration
+    .OnUpdate<Contact>("<update-step-id-from-the-developer>")
+    .PreOperation()
+    .Synchronous()
+    .WithName($"{StepPrefix} contact Update PreOperation Synchronous")
     .WhenChanged(c => c.Address1_Line1, c => c.Address1_City /* ... */)
-    .WithName($"{StepPrefix} contact Update PreOperation Synchronous");
+    // The task reads the address columns that were not submitted from the pre-image (PF-TASK-009).
+    .WithPreImage("<image-id-from-the-developer>", "image", c => c.Address1_Line1, c => c.Address1_City /* ... */);
+```
+
+```text
+❌ Wrong — RegisterTask lists Create and Update, Register(...) declares only Update.
+The task never runs on Create, and validate does not notice: the manifest has no Create step to check.
 ```
 
 ```text

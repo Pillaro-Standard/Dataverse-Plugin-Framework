@@ -32,8 +32,10 @@ declares the deployment metadata of its steps. All business logic is in tasks.
 - A synchronous Update step has filtering attributes, preferably via `WhenChanged(...)` (PF-REG-004).
   They must agree with the attributes the tasks validate — an attribute the task checks but the step
   does not filter on never triggers the task.
-- Select attributes with typed selectors (`c => c.FirstName`). String literals only while the entity
-  has no early-bound type (PF-REG-007).
+- Select attributes with typed selectors (`c => c.FirstName`). String literals only in the shipped
+  template example; for new code a missing early-bound type is a stop (PF-REG-007, PF-DATA-007).
+- Every message a `RegisterTask<T>(...)` lists has its own step in `Register(...)`. After the build,
+  compare the generated manifest with the plan — `validate` cannot see a step nobody declared (PF-REG-001).
 - Always set `WithName($"{StepPrefix} <entity> <Message> <Stage> <Mode>")`. The name describes the
   coordinates, not the purpose (PF-REG-008/009).
 - Images: a pre-image never on Create, a post-image only in PostOperation and never on Delete,

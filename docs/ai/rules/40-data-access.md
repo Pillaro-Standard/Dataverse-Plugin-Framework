@@ -13,20 +13,22 @@
 | PF-DATA-006 | Early-bound classes live in the `Logic` project; generation runs from the `Logic` project root. This framework's own `src/` is not a layout example (see [00-architecture.md](./00-architecture.md)). | decision D1, [architecture.md](../../plugins/architecture.md) |
 | PF-DATA-007 | A missing early-bound type or attribute means STOP and tell the developer what to generate. NEVER hand-write a partial class, NEVER fall back to late-bound access to route around it. | [early-bound-generation.md](../../plugins/early-bound-generation.md) |
 | PF-DATA-008 | Wherever an API takes an attribute name as a string (validation chain, `ColumnSet`, indexers), use `Entity.Fields.X`; in `Register(...)` use typed selectors (PF-REG-007). `nameof(...)` as an attribute name is NEVER correct — it returns the C# property name, not the logical name, and the mismatch fails silently at runtime. | decision D2 |
-| PF-DATA-009 | Until early-bound types exist for an entity (the default state of a brand-new project), use logical names as string literals. Switch to `Fields` constants once the type exists. | decision D2 |
-| PF-DATA-010 | Writes that belong to the current operation go through `TaskContext.AddEntityToUpdate(entity, ServiceUser)`, not a direct `Update(...)`. Pick `ServiceUser` like a provider context (`User` default; `InitiatingUser` when the audit must show the person, e.g. post-operation Delete; `Admin` with a justification). | [task-model.md](../../plugins/task-model.md) |
+| PF-DATA-009 | The shipped template example uses literal logical names before generation. For new business code, follow PF-DATA-007 if a required type or attribute is missing. Once generated, use `Fields` constants and typed registration selectors. | decision D2 |
+| PF-DATA-010 | Updates of existing records that belong to the current operation go through `TaskContext.AddEntityToUpdate(entity, ServiceUser)`, not a direct `Update(...)`. The record id is required. Values for the record being saved in a pre-stage are merged into the target only for `ServiceUser.User` and only after all tasks ran — a later task does not see them in `ContextEntity`; set `ContextEntity` directly when the next task needs the value. Pick `ServiceUser` like a provider context (`User` default; `InitiatingUser` when the audit must show the person, e.g. post-operation Delete; `Admin` with a justification). | [task-model.md](../../plugins/task-model.md), `PluginBase.ApplyEntitiesToUpdate` |
 
-## The two-tier attribute name rule (read this before writing your first task)
+## Attribute names (read this before writing your first task)
 
 A freshly generated project from the template has **no early-bound types at all** — `ExampleTask`
-uses `TaskBase<Entity>` (late-bound) and `ExamplePlugin` uses string-based registration. That is not
-an edge case; it is the starting state of every new solution, until `pac modelbuilder` has been run.
+uses `TaskBase<Entity>` (late-bound) and `ExamplePlugin` uses string-based registration, so the
+template compiles before `pac modelbuilder` has run. That is the only place literal names belong. New
+business code waits for generation: a type or attribute it needs that is missing is a stop
+(PF-DATA-007), found in the plan, before any test or stub is written.
 
 ```csharp
-// ✅ Before early-bound types exist for this entity — string literal, exactly as Dataverse names it
+// ✅ The shipped template example only — written before any type was generated
 .EntityWithAtLeastOneAttribute(ContextEntity, "firstname", "lastname")
 
-// ✅ Once Logic.Contact exists (generated) — switch to the constant
+// ✅ Business code — the generated constant
 .EntityWithAtLeastOneAttribute(ContextEntity, Logic.Contact.Fields.FirstName, Logic.Contact.Fields.LastName)
 
 // ❌ Never — compiles, but "id" is not a real attribute; task becomes silently NotValid forever
@@ -41,21 +43,33 @@ attribute logical name is expected**, not `nameof` in general.
 ## Writing: queue, don't update (PF-DATA-010)
 
 ```csharp
-// ✅ Queued — merged with what other tasks queue for the same record, written once after all tasks succeed.
-// In PreValidation/PreOperation, a queued change to the record being saved is merged into the target:
-// no extra write, no re-triggered steps.
+// ✅ Queued updates are combined per record and service user, and written once after all tasks ran.
+// A nonempty record ID is required. In PreValidation or PreOperation, only ServiceUser.User writes to
+// the same Entity target merge into that target after the tasks finish. For a new target without an ID,
+// set its fields directly.
 TaskContext.AddEntityToUpdate(new Logic.Account { Id = accountId, EMailAddress1 = email });
 ```
 
 ```csharp
-// ❌ Direct update of a record other tasks on the same step may also change — written several times,
-// re-triggers the account's own steps each time, and is not rolled back if a later task fails
+// ❌ Direct update of a record other tasks on the same step may also change — written once per task,
+// and each write re-triggers the account's own steps
 OrganizationServiceProvider.User.Update(new Logic.Account { Id = accountId, EMailAddress1 = email });
 ```
 
-Use `OrganizationServiceProvider` / `DataServiceProvider` directly for reads, creates, deletes and
-anything deliberately written outside the plugin transaction. `TaskContext.GetActualEntityToUpdate(...)`
-returns what earlier tasks queued, when a later task has to build on it.
+When the merge happens matters for the next task on the step:
+
+| The value is for | A later task on the same step reads it | Do this |
+|---|---|---|
+| the record being saved, needed by a later task (e.g. a normalized phone number a duplicate check compares) | from `ContextEntity` | assign `ContextEntity` directly |
+| the record being saved, needed by no other task | — | queue it, or assign `ContextEntity` |
+| another record | with `TaskContext.GetActualEntityToUpdate(name, id, sameServiceUser)` | queue it |
+
+A queued write for another service user (`Admin`, `InitiatingUser`) is never merged into the target:
+it is a separate update after the tasks. In a synchronous step, writes take part in the operation's
+database transaction and are rolled back when the operation fails, whether queued or direct
+([database transactions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/scalable-customization-design/database-transactions)).
+The queue is about writing each record once, not about transactions. Use `OrganizationServiceProvider`
+/ `DataServiceProvider` directly for reads, creates and deletes.
 `examples/…/Tasks/Contact/ArchiveDeletedContact.cs` and `RecordJobTitleChange.cs` are the reference.
 
 ## Reading security configuration

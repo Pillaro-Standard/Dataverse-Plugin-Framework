@@ -23,22 +23,32 @@ If you don't know which one you're in, check the first line of the `.csproj`:
 
 ## Fast loop — a solution built from the template
 
+Build all three projects — `Plugins` produces the merged DLL the CLI reads, and the test project
+must compile too. Stop at the first non-zero exit code:
+
 ```powershell
 dotnet build "path\to\YourSolution.Logic\YourSolution.Logic.csproj" -c Release
+if ($LASTEXITCODE -ne 0) { throw 'Logic build failed.' }
+dotnet build "path\to\YourSolution.Plugins\YourSolution.Plugins.csproj" -c Release
+if ($LASTEXITCODE -ne 0) { throw 'Plugins build failed.' }
+dotnet build "path\to\YourSolution.Tests\YourSolution.Tests.csproj" -c Release
+if ($LASTEXITCODE -ne 0) { throw 'Tests build failed.' }
 ```
 
 Zero warnings, zero errors (PF-BUILD-001). A warning is a stop, not a note — see
 [`.pillaro/ai/rules/80-build-quality.md`](rules/80-build-quality.md).
 
-Then the offline registration gate (no Dataverse connection needed). Build `Plugins` too, and run
-the CLI bundled in the framework package — the `$cliDll` line of
-`Plugins\Tools\Deployment\DeployPlugins.ps1` holds its path:
+Then the offline registration gate (no Dataverse connection needed), with the CLI bundled in the
+framework package — the `$cliDll` line of `Plugins\Tools\Deployment\DeployPlugins.ps1` holds its
+path. Run `manifest` on the DLL you have just built, never on one left from an earlier build:
 
 ```powershell
 $cliDll = (Select-String -Path "path\to\YourSolution.Plugins\Tools\Deployment\DeployPlugins.ps1" -Pattern "^\`$cliDll = '(.+)'").Matches[0].Groups[1].Value
 dotnet $cliDll --help
 dotnet $cliDll manifest --assembly "path\to\YourSolution.Plugins\bin\Release\YourSolution.Plugins.dll" --output artifacts/plugin-manifest.json
+if ($LASTEXITCODE -ne 0) { throw "manifest failed with exit code $LASTEXITCODE." }
 dotnet $cliDll validate --manifest artifacts/plugin-manifest.json
+if ($LASTEXITCODE -ne 0) { throw "validate failed with exit code $LASTEXITCODE." }
 ```
 
 `manifest` and `validate` ship from the framework release after 1.2.2. If `--help` lists only
@@ -50,6 +60,11 @@ assembly or validation errors baked into the manifest; `validate` exits `2` for 
 for validation failures. Treat any non-zero exit code as a hard stop — read the printed errors, they
 name the specific rule violated (see [`.pillaro/ai/rules/60-registration.md`](rules/60-registration.md)).
 
+**Last, compare the manifest with the approved plan.** `validate` proves the registration is well
+formed, not that it is the intended one: a step the plan asks for but nobody declared, a missing
+image, or a filter left out all validate cleanly. For each step in the plan's `registration:` block,
+find it in `artifacts/plugin-manifest.json` — entity, message, stage, mode, filtering attributes,
+images — and check that each task's `RegisterTask<T>(...)` messages have a step each (PF-REG-001).
 ## Fast loop — a legacy-format solution
 
 Locate MSBuild once per session (no need to open Visual Studio):

@@ -89,23 +89,23 @@ Use generic methods with early-bound entity types when you have generated entity
 
 ~~~csharp
 registration
-    .OnCreate<Contact>("4e56ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnCreate<Contact>("00000000-0000-0000-0000-000000000000")
     .PreValidation()
     .Synchronous();
 
 registration
-    .OnUpdate<Contact>("5056ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnUpdate<Contact>("00000000-0000-0000-0000-000000000000")
     .PreValidation()
     .Synchronous()
     .WhenChanged(c => c.FirstName, c => c.LastName);
 
 registration
-    .OnDelete<Contact>("6056ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnDelete<Contact>("00000000-0000-0000-0000-000000000000")
     .PreOperation()
     .Synchronous();
 
 registration
-    .OnMessage<Contact>("7056ef4c-0e08-f111-8407-000d3ab261ac", "MyCustomAction")
+    .OnMessage<Contact>("00000000-0000-0000-0000-000000000000", "MyCustomAction")
     .PreOperation()
     .Synchronous();
 ~~~
@@ -122,23 +122,23 @@ Use string-based overloads when:
 
 ~~~csharp
 registration
-    .OnCreate("contact", "4e56ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnCreate("contact", "00000000-0000-0000-0000-000000000000")
     .PreValidation()
     .Synchronous();
 
 registration
-    .OnUpdate("contact", "5056ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnUpdate("contact", "00000000-0000-0000-0000-000000000000")
     .PreValidation()
     .Synchronous()
     .WhenChanged("firstname", "lastname");
 
 registration
-    .OnDelete("contact", "6056ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnDelete("contact", "00000000-0000-0000-0000-000000000000")
     .PreOperation()
     .Synchronous();
 
 registration
-    .OnMessage("contact", "7056ef4c-0e08-f111-8407-000d3ab261ac", "MyCustomAction")
+    .OnMessage("contact", "00000000-0000-0000-0000-000000000000", "MyCustomAction")
     .PreOperation()
     .Synchronous();
 ~~~
@@ -403,12 +403,16 @@ disagree, one of them is wrong.
 
 ```csharp
 registration
-    .OnUpdate<Contact>("5072086e-1508-f111-8407-000d3ab261ac")
+    .OnUpdate<Contact>("00000000-0000-0000-0000-000000000000")
     .PreOperation()
     .Synchronous()
+    .WhenChanged(c => c.JobTitle)
     .WithName($"{StepPrefix} contact Update PreOperation Synchronous")
     .Rank(1);
 ```
+
+The all-zero ID is a draft placeholder, as everywhere on this page: the developer supplies a new GUID
+before `validate`, which rejects the placeholder.
 
 `StepPrefix` is a constant on your solution `PluginBase`, so the solution name lives in one place:
 

@@ -66,9 +66,10 @@ requirements".
 Exact commands: [`verify.md`](../../docs/ai/verify.md).
 
 ```text
-1. dotnet build "<Logic project>.csproj" -c Release      # zero warnings (PF-BUILD-001)
-2. dotnet <cliDll> manifest --assembly <built Plugins DLL> --output artifacts/plugin-manifest.json
+1. dotnet build Logic, Plugins and Tests -c Release       # zero warnings (PF-BUILD-001), stop on a non-zero exit code
+2. dotnet <cliDll> manifest --assembly <the Plugins DLL just built> --output artifacts/plugin-manifest.json
 3. dotnet <cliDll> validate --manifest artifacts/plugin-manifest.json
+4. compare the manifest with the plan: every planned step, image and filter, nothing else
 ```
 
 `<cliDll>` is the CLI bundled in the framework package; its path is the `$cliDll` line of
@@ -81,13 +82,15 @@ known entity type". If you see that message, fix the assembly — never rewrite 
 
 ## The framework version decides what you may use
 
-Read the `Pillaro.Dataverse.PluginFramework` version in the `Logic` project file before relying on a
-feature:
+Read the package versions before relying on a feature: `Pillaro.Dataverse.PluginFramework` in the
+`Logic` project and `Pillaro.Dataverse.PluginFramework.Testing` in the test project. They are separate
+packages and a partial upgrade leaves them different:
 
 | Feature | Needs |
 |---|---|
 | Update queue `TaskContext.AddEntityToUpdate(...)` (PF-DATA-010), `WithBothImage(...)`, `ServiceUser` | 1.2.0 — on older versions the queue is never written; update the target directly instead |
-| CLI `manifest` / `validate`; `ExpectedEnvironmentUrl` check in the test fixture (PF-ENV-006); early-bound namespace default without `.EarlyBound`; these AI instructions | first release after 1.2.2 |
+| CLI `manifest` / `validate`; early-bound namespace default without `.EarlyBound`; these AI instructions | first release after 1.2.2 |
+| `ExpectedEnvironmentUrl` check in the test fixture (PF-ENV-006) | `Pillaro.Dataverse.PluginFramework.Testing` in the **test project** — a separate package from the framework — first release after 1.2.2. With an older one the setting is ignored: no integration tests, only the offline build |
 
 If a feature the work needs is missing, say so in the plan — never assume it silently works.
 
@@ -96,6 +99,7 @@ If a feature the work needs is missing, say so in the plan — never assume it s
 Only with a connection to a **dedicated dev environment**:
 
 - Read [`70-testing.md`](../../docs/ai/rules/70-testing.md) and its `PF-ENV-*` rules first.
-- Check that the test settings set `ExpectedEnvironmentUrl`; the fixture then refuses any other
+- Check that the test project's `Pillaro.Dataverse.PluginFramework.Testing` implements PF-ENV-006 (table
+  above) and that the test settings set `ExpectedEnvironmentUrl`; the fixture then refuses any other
   environment. Never bypass that check.
 - A failing test is fixed by fixing the task, or reported to a person — never by editing the test.

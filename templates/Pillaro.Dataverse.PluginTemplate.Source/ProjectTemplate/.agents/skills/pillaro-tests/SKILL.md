@@ -15,10 +15,18 @@ Rules: [`tests.instructions.md`](../../../.github/instructions/pillaro-tests.ins
 [`70-testing.md`](../../../.pillaro/ai/rules/70-testing.md). Paths and the reference test:
 [`project-setup.md`](../../../.pillaro/project-setup.md).
 
+## Before you write anything
+
+Check that every entity and attribute the task and its tests use has an early-bound type in **this**
+`Logic` project: the entity is listed in `entityNamesFilter` in `EarlyBoundSettingsFile`, and
+`EarlyBoundEntityFile` exists with the needed attributes. If anything is missing, stop and tell the
+developer what to add and regenerate — no stub, no test, no late-bound workaround (PF-DATA-007).
+
 ## What to do
 
 1. Take the task's `tests:` list from the approved plan. Each entry becomes one test method with
-   exactly that name. If the task has no plan yet, stop and run `pillaro-plan` first.
+   exactly that name: the happy path, one test per rejection asserting its exact message, and the
+   skip or no-change cases (PF-TEST-005). If the task has no plan yet, stop and run `pillaro-plan` first.
 2. Create `Tests/<Entity>/<TaskName>Tests.cs` in the shape of the reference test, with the `Owner`
    and `Category` traits. Ask for the owner's initials if you do not know them.
 3. Use the entity's repository for test data. If the repository's default record would fail the new
@@ -29,16 +37,20 @@ Rules: [`tests.instructions.md`](../../../.github/instructions/pillaro-tests.ins
 5. Add every new file (test class, repository, stub) to its project file — otherwise it is silently
    left out of the build (PF-BUILD-007).
 6. Build the test project with zero warnings (see [`verify.md`](../../../.pillaro/ai/verify.md)).
-7. If you were told to run the tests against the dev environment, first check that the test settings
-   set `ExpectedEnvironmentUrl` (PF-ENV-006) — if not, ask. Then run them and report which ones fail
-   and why. Failing here is the expected result.
+7. Run integration tests only with explicit authorization for a dedicated dev environment. Verify that
+   the resolved `Pillaro.Dataverse.PluginFramework.Testing` version in the test project implements
+   PF-ENV-006 (see the version table in `AGENTS.md`) and that `ExpectedEnvironmentUrl` is set to the
+   intended dev environment. If either condition is unverified, stop after the offline build and report
+   what is missing. Otherwise run the approved tests and distinguish expected failures from
+   configuration errors.
 
 ## Report
 
 - The test file and the methods, each with the expected result from the plan.
 - Which tests fail before implementation, and which can pass without it. A test such as "a valid
-  record is saved" for a task that rejects passes before implementation — that is correct; say so
-  instead of changing the test.
+  record is saved" for a task that rejects, or a no-change case, passes before implementation — that
+  is correct; say so instead of changing the test.
+- Whether the tests ran, and if not, which condition of step 7 was missing.
 - Changes to the repositories, and why.
 
 ## Never

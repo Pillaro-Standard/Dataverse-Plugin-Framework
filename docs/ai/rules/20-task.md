@@ -13,7 +13,7 @@
 | PF-TASK-006 | Reusable logic goes into `Features/`, not copy-pasted between tasks. | [task-model.md](../../plugins/task-model.md) |
 | PF-TASK-007 | Name tasks verb-first by business intent, no `Task` suffix, no entity name (the `Tasks/<Entity>/` folder carries it). Use the verb vocabulary below. | observed in large production solutions |
 | PF-TASK-008 | A task whose job is to reject (`Validate…`, `Restrict…`, `Check…`) is a normal task. Checking the business rule **is** its responsibility, so the check runs in `DoExecute()` and rejects with `DataverseValidationException` and the user's message; the task ends `Success`. The chain only decides when the check is needed — typically that the attributes it guards changed. `ThrowWithWarning(...)` at the end of the chain is an accepted alternative with the same outcome. Reference: `examples/…/Tasks/Contact/ValidateNames.cs`. | observed in large production solutions, `/examples` |
-| PF-TASK-009 | On Update the target holds only changed columns. When the rule needs the full current state, read unchanged columns from the pre-image, and register that image with exactly those columns. | [task-model.md](../../plugins/task-model.md) |
+| PF-TASK-009 | On Update the target holds only the **submitted** columns — not necessarily changed ones: a column sent again with the same value is in the target too, and a filtering attribute triggers the step for it. When the rule says "changes", compare the submitted value with the pre-image value, and test a resubmitted same value. When the rule needs the full current state, read unsubmitted columns from the pre-image. Register the image with exactly the columns read this way. | [task-model.md](../../plugins/task-model.md), [filtering attributes](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/include-filtering-attributes-plugin-registration) |
 | PF-TASK-010 | Validation predicates are pure: no field assignment, no `TaskContext.AddItem`, no writes. `DoExecute()` must not depend on which predicates happened to run. | observed anti-pattern |
 | PF-TASK-011 | A task that writes to its own entity must not re-trigger itself: keep the columns it writes out of its step's filtering attributes, or reject nested runs with a depth validation. | — |
 | PF-TASK-012 | Sync and Async variants of the same behavior share one implementation in `Features/`; the two tasks differ only in `WithMode(...)`. | observed anti-pattern |
@@ -26,7 +26,7 @@ open the file. Pick from this list; if nothing fits, the task probably has two r
 | Verb | Kind of task | Typical stage | `DoExecute()` |
 |---|---|---|---|
 | `Validate…` / `Restrict…` / `Check…` | Business rejection (PF-TASK-008) | PreValidation / PreOperation | checks the rule, throws `DataverseValidationException` when it is broken |
-| `Set…` | Fill or derive a value on the record being saved | PreOperation | assigns `ContextEntity`, or queues the target (PF-DATA-010) |
+| `Set…` | Fill or derive a value on the record being saved | PreOperation | assigns `ContextEntity` — later tasks on the step see the value at once; a value queued with `AddEntityToUpdate` reaches the target only after all tasks ran (PF-DATA-010) |
 | `Recalculate…` / `Update…` | Change **other** records derived from this one | PostOperation | `TaskContext.AddEntityToUpdate(...)` |
 | `Create…` / `Assign…` | Create or reassign related records | PostOperation | explicit `Create(...)` / request |
 | `Sync…` / `Send…` | Push data to an external system | PostOperation, usually Asynchronous | integration call |
@@ -70,10 +70,27 @@ message in the log (PF-ERR-001).
 ## Current value on Update (PF-TASK-009)
 
 ```csharp
-// ✅ Target first, pre-image for columns that did not change in this Update
+// ✅ Target first, pre-image for columns that were not submitted in this Update
 var city = ContextEntity.Contains(Logic.Contact.Fields.Address1_City)
     ? ContextEntity.Address1_City
     : PreImage?.Address1_City;
+```
+
+"Submitted" is not "changed". When the rule applies only to a real change, compare with the
+pre-image in the chain:
+
+```csharp
+// ✅ Runs only when the primary contact is set to a different contact
+.HasPreImageWhen(x => x.Message == "Update")
+.EntityWithAtLeastOneAttribute(ContextEntity, Logic.Account.Fields.PrimaryContactId)
+.WithValidation("Skipped: the primary contact did not change.", x =>
+    x.Message != "Update" || ContextEntity.PrimaryContactId?.Id != PreImage?.PrimaryContactId?.Id)
+```
+
+```csharp
+// ❌ Submitted, not changed — saving the form again with the same contact overwrites the account
+// email someone edited by hand
+.EntityWithAtLeastOneAttribute(ContextEntity, Logic.Account.Fields.PrimaryContactId)
 ```
 
 The pre-image must be registered with every column read this way, and validated with

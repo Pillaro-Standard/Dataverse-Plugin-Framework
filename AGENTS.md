@@ -74,8 +74,9 @@ Summary:
    the plan format in `analysis-workflow.md` ("What the plan looks like when it is done"): for every
    requirement the plugin (existing/new), the task file, the **step coordinates** (existing/new, and
    what the task adds to the step), the tasks it shares the step with, the rejection text and the tests.
-5. **Tests before implementation.** Write the test(s) for the task's happy path and its business
-   rejection path first, run them (red), then implement (green). See PF-TEST-005 and
+5. **Tests before implementation.** Write the task's tests first — the happy path, each defined
+   business rejection with its exact message, and the skip or no-change cases — run them (red), then
+   implement (green). See PF-TEST-005 and
    [`docs/ai/rules/70-testing.md`](./docs/ai/rules/70-testing.md).
 6. **Verify with the fast loop before asking for review.** See
    [`docs/ai/verify.md`](./docs/ai/verify.md).
@@ -85,9 +86,10 @@ Summary:
 Exact commands: [`docs/ai/verify.md`](./docs/ai/verify.md). Summary:
 
 ```text
-1. dotnet build "<Logic project>.csproj" -c Release      # zero warnings (PF-BUILD-001)
-2. dotnet <cliDll> manifest --assembly <built Plugins DLL> --output artifacts/plugin-manifest.json
+1. dotnet build Logic, Plugins and Tests -c Release       # zero warnings (PF-BUILD-001), stop on a non-zero exit code
+2. dotnet <cliDll> manifest --assembly <the Plugins DLL just built> --output artifacts/plugin-manifest.json
 3. dotnet <cliDll> validate --manifest artifacts/plugin-manifest.json
+4. compare the manifest with the plan: every planned step, image and filter, nothing else
 ```
 
 `<cliDll>` is the CLI bundled in the framework package — its path is the `$cliDll` line of
@@ -104,13 +106,14 @@ message, fix the assembly — never rewrite the task to late-bound.
 
 ## 📦 The framework version decides what you may use
 
-The rules describe the current framework. Before relying on a feature, read the
-`Pillaro.Dataverse.PluginFramework` version in the `Logic` project file:
+The rules describe the current framework. Before relying on a feature, read the package versions:
+`Pillaro.Dataverse.PluginFramework` in the `Logic` project and `Pillaro.Dataverse.PluginFramework.Testing` in the test project. They are separate packages and a partial upgrade leaves them different.
 
 | Feature | Needs |
 |---|---|
 | Update queue `TaskContext.AddEntityToUpdate(...)` (PF-DATA-010), `WithBothImage(...)`, `ServiceUser` | 1.2.0 — on older versions the queue is never written; update the target directly instead |
-| CLI `manifest` / `validate`; `ExpectedEnvironmentUrl` check in the test fixture (PF-ENV-006); early-bound namespace default without `.EarlyBound` | first release after 1.2.2 |
+| CLI `manifest` / `validate`; early-bound namespace default without `.EarlyBound` | first release after 1.2.2 |
+| `ExpectedEnvironmentUrl` check in the test fixture (PF-ENV-006) | `Pillaro.Dataverse.PluginFramework.Testing` in the **test project** — a separate package from the framework — first release after 1.2.2. With an older one the setting is ignored: no integration tests, only the offline build |
 
 A project generated from template 1.0.3 or older predates PF-BUILD-006: check that the `Plugins`
 project declares `ProxyTypesAssemblyAttribute` and the `Logic` project sets
@@ -125,7 +128,9 @@ production):
 - `docs/ai/rules/70-testing.md` and the `PF-ENV-*` rules are mandatory reading before running any
   test that touches that connection.
 - The test fixture verifies the connected environment against `ExpectedEnvironmentUrl`
-  (`PF-ENV-006`) and throws if they don't match — never bypass or remove that check.
+  (`PF-ENV-006`) and throws if they don't match — never bypass or remove that check. It does so only
+  when the setting is present and the test project's `Pillaro.Dataverse.PluginFramework.Testing` is
+  new enough (table above); otherwise stop after the offline build and report what is missing.
 - A failing integration test is fixed by fixing the task, or escalated to a human. Never "fixed" by
   editing the test until it passes (`PF-ENV-007`).
 

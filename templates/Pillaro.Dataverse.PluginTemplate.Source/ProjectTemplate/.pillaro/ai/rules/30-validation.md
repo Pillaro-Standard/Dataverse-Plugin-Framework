@@ -12,7 +12,7 @@
 | PF-VAL-002 | `WithValidation(...)` only for checks that do not query Dataverse. | [validation.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/validation.md) |
 | PF-VAL-003 | Anything that reads from Dataverse MUST be in `WithBreakValidation(...)`, and last in the chain. | [validation.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/validation.md) |
 | PF-VAL-004 | No "god predicate" — several named validations instead of one large lambda. | [validation.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/validation.md) |
-| PF-VAL-005 | Every validation has a human-readable message (goes to the log and to the user). | [validation.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/validation.md) |
+| PF-VAL-005 | Every validation has a human-readable message. A failed `WithValidation` / `WithBreakValidation` or filter only logs the task as `NotValid` with that message — the operation goes on and the user sees nothing. Only `ThrowWith*` (or an exception from `DoExecute()`) stops the operation and shows the message to the user — for a business rule `ThrowWithWarning` / `DataverseValidationException` (PF-ERR-001). | [validation.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/validation.md) |
 | PF-VAL-006 | Narrow with both registration filtering attributes AND validation — do not rely on only one. | [validation.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/validation.md), [execution-pipeline.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/execution-pipeline.md) |
 
 ## Canonical chain
@@ -67,6 +67,27 @@ return validator
 The fixed order exists because the framework is designed cheapest-check-first: mode/stage/message/
 entity are near-free filters that should eliminate irrelevant invocations before any attribute or
 image inspection runs, and before any custom or Dataverse-backed check runs at all.
+
+## What short-circuits and what does not
+
+`ValidatorProcessor.IsValid()` works in two phases:
+
+1. **Basic checks and predicates** — mode, stage, message, entity, image and attribute checks, and
+   `WithValidation`. They **all run**, even after one of them has failed; the task is `NotValid` if
+   any failed. A `HasPreImage()` earlier in the chain therefore does **not** protect a later
+   `WithValidation` from a missing image: keep every predicate safe when an image or attribute is
+   missing (`PreImage?.X`, `ContextEntity.Contains(...)`).
+2. **`WithBreakValidation` and `ThrowWith*`** — only when the first phase succeeded, in order. The
+   first failure in this phase stops the remaining checks.
+
+```csharp
+// ❌ Throws NullReferenceException on a Create, although HasPreImageWhen limited the image to Update
+.HasPreImageWhen(x => x.Message == "Update")
+.WithValidation("Name changed.", x => PreImage.FirstName != ContextEntity.FirstName)
+
+// ✅ Safe whatever failed before it
+.WithValidation("Name changed.", x => x.Message != "Update" || PreImage?.FirstName != ContextEntity.FirstName)
+```
 
 ## ➡️ Related
 

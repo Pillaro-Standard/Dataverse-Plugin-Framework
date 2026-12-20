@@ -42,9 +42,15 @@ validates, that includes checking the rule and rejecting.
 - `WithValidation(...)` never queries Dataverse. A check that reads data is `WithBreakValidation(...)`,
   last in the chain (PF-VAL-002/003).
 - Several small named validations, each with a readable message — not one large lambda
-  (PF-VAL-004/005).
-- **The predicate means "is valid"**: `true` passes, `false` stops or throws. This holds for
-  `ThrowWithWarning(...)` too — written the other way round, the task rejects every record.
+  (PF-VAL-004/005). A failed check only logs the task as `NotValid`; the user sees nothing unless
+  it is a `ThrowWith*`.
+- **All basic checks and `WithValidation` run, even after one has failed** — `HasPreImage()` does not
+  protect a later predicate. Keep every predicate safe when an image or attribute is missing
+  (`PreImage?.X`). `WithBreakValidation` / `ThrowWith*` run only if the first phase passed, and stop
+  at the first failure.
+- **The predicate receives the `TaskContext` and means "is valid"**: `true` passes, `false` stops or
+  throws — read the record from `ContextEntity`. This holds for `ThrowWithWarning(...)` too: written
+  the other way round, allowed records are rejected and forbidden ones pass.
 - Predicates are pure: no assignments, no `TaskContext.AddItem`, no writes (PF-TASK-010).
 - A task that writes to its own entity must not trigger itself again: keep the written columns out of
   its step's filtering attributes, or add `.WithValidation("Skipped: nested execution.", x => x.PluginExecutionContext.Depth <= 1)`
@@ -59,10 +65,12 @@ validates, that includes checking the rule and rejecting.
   outcome, not a guard. Reference: `ValidateNames.cs` in `/examples`. `ThrowWithWarning(...)` at the
   end of the chain is an accepted alternative with the same outcome — mind that its predicate means
   "is valid".
-- On Update the target holds only changed columns. Read unchanged ones from the pre-image
+- On Update the target holds the **submitted** columns — a column sent again with the same value is
+  there too. Read unsubmitted ones from the pre-image
   (`ContextEntity.Contains(...) ? ContextEntity.X : PreImage?.X`), validate it with
-  `HasPreImageWhen(x => x.Message == "Update")`, and register the image with exactly those columns
-  (PF-TASK-009).
+  `HasPreImageWhen(x => x.Message == "Update")`, and register the image with exactly those columns.
+  When the rule says "changes", compare the submitted value with the pre-image value in the chain, and
+  test a resubmitted same value (PF-TASK-009).
 
 ## Data access
 
@@ -71,13 +79,15 @@ validates, that includes checking the rule and rejecting.
 - The lowest context that works (`User`, `InitiatingUser`, `Admin`), written at the call site.
   `Admin` needs a comment saying why (PF-DATA-002/003). Security roles, teams and business units are
   read in `Admin` context, and built-in roles are identified by role template id, not by name.
-- Writes that belong to the current operation are queued with
-  `TaskContext.AddEntityToUpdate(entity, ServiceUser)`, not written with `Update(...)` (PF-DATA-010).
-  The queue needs framework 1.2.0 or later — on an older version it is never written, so update the
-  record directly and say so in the plan.
+- Updates of existing records that belong to the current operation are queued with
+  `TaskContext.AddEntityToUpdate(entity, ServiceUser)` (id required), not written with `Update(...)`
+  (PF-DATA-010). In a pre-stage, queued values for the record being saved reach the target only for
+  `ServiceUser.User` and only after all tasks ran: when a later task on the step needs the value, assign
+  `ContextEntity` directly. The queue needs framework 1.2.0 or later — on an older version it is
+  never written, so update the record directly and say so in the plan.
 - Entity names: `Logic.Contact.EntityLogicalName`. Attribute names: `Logic.Contact.Fields.FirstName`.
-  A string literal only while the entity has no early-bound type. `nameof(...)` as an attribute name
-  is always wrong (PF-DATA-008/009).
+  String literals only in the shipped template example. `nameof(...)` as an attribute name is always
+  wrong (PF-DATA-008/009).
 - A missing early-bound type or attribute: stop and tell the developer which entity to add to
   `EarlyBoundSettings.json` and regenerate. Never edit `EarlyBound/`, never write late-bound code to
   get around it (PF-DATA-005–007).
