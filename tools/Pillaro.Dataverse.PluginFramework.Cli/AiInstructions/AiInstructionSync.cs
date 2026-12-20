@@ -7,7 +7,10 @@ internal enum AiSyncAction
     Created,
     Updated,
     Unchanged,
-    Removed
+    Removed,
+
+    /// <summary>A manifest entry outside the managed area: never removed, dropped from the manifest.</summary>
+    Ignored
 }
 
 internal sealed record AiSyncChange(string Path, AiSyncAction Action);
@@ -85,8 +88,16 @@ internal static class AiInstructionSync
             changes.Add(Apply(fullPath, path, AiText.ReadOrNull(fullPath), content, options.CheckOnly));
         }
 
-        foreach (var stale in ReadManifest(options.RootDirectory).Except(managed.Keys, StringComparer.Ordinal))
+        foreach (var stale in ReadManifest(options.RootDirectory).Except(managed.Keys, StringComparer.Ordinal).Distinct(StringComparer.Ordinal))
         {
+            if (!AiInstructionLayout.IsManagedPath(stale))
+            {
+                // Never a file outside the managed area, whatever the manifest lists. The rewritten
+                // manifest drops the entry, so --check reports it until the next sync.
+                changes.Add(new(stale, AiSyncAction.Ignored));
+                continue;
+            }
+
             var fullPath = FullPath(options.RootDirectory, stale);
             if (!File.Exists(fullPath))
             {
@@ -178,9 +189,34 @@ internal static class AiInstructionSync
             .Replace("{{TestsProject}}", options.TestsProject ?? tests ?? "<path to the test project>", StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The full path of <paramref name="relativePath"/> under <paramref name="root"/>. Refuses a path
+    /// that leaves the root, or that passes through a symbolic link or junction below it: a committed
+    /// link (for example .pillaro pointing elsewhere) would otherwise send writes and removals outside
+    /// the solution.
+    /// </summary>
     private static string FullPath(string root, string relativePath)
     {
-        return Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
+        var rootFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        var full = Path.GetFullPath(Path.Combine(rootFull, relativePath.Replace('/', Path.DirectorySeparatorChar)));
+        if (!full.StartsWith(rootFull + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException($"Refusing '{relativePath}': it is outside the solution root {rootFull}.");
+        }
+
+        var current = rootFull;
+        foreach (var segment in full[(rootFull.Length + 1)..].Split(Path.DirectorySeparatorChar))
+        {
+            current = Path.Combine(current, segment);
+            FileSystemInfo entry = Directory.Exists(current) ? new DirectoryInfo(current) : new FileInfo(current);
+            if (entry.Exists && (entry.LinkTarget is not null || entry.Attributes.HasFlag(FileAttributes.ReparsePoint)))
+            {
+                throw new InvalidOperationException(
+                    $"Refusing '{relativePath}': {current} is a symbolic link or junction. ai-sync writes only real folders and files inside the solution.");
+            }
+        }
+
+        return full;
     }
 
     private static IReadOnlyList<string> ReadManifest(string root)

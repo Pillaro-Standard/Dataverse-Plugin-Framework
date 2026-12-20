@@ -64,6 +64,13 @@ internal static class AiSyncCommand
                 Console.WriteLine($"  {change.Action.ToString().ToLowerInvariant(),-9} {change.Path}");
             }
 
+            if (Count(changes, AiSyncAction.Ignored) > 0)
+            {
+                Console.Error.WriteLine(
+                    "The manifest lists files outside the managed AI folders. They were not removed; " +
+                    "check who changed .pillaro/ai/manifest.json.");
+            }
+
             var outdated = changes.Count(change => change.Action != AiSyncAction.Unchanged);
             Console.WriteLine(
                 $"AI instructions {version} in {root}: " +

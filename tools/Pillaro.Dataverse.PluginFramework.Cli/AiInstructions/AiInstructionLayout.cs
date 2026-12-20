@@ -25,6 +25,40 @@ internal static class AiInstructionLayout
     public const string ManifestPath = ".pillaro/ai/manifest.json";
     public const string ProjectSetupPath = ".pillaro/project-setup.md";
 
+    // The only places a managed file can be, so the only places a sync may ever remove a file from.
+    private static readonly string[] ManagedPrefixes =
+    [
+        ManagedRoot,
+        ".github/instructions/pillaro-",
+        ".claude/skills/pillaro-",
+        ".agents/skills/pillaro-"
+    ];
+
+    /// <summary>
+    /// True when <paramref name="path"/> is a relative, forward-slash path inside the managed area. The
+    /// manifest is a committed file anyone can edit, so a path it lists is removed only when this holds:
+    /// never a rooted path, a '..' segment, the manifest itself or a file of the team.
+    /// </summary>
+    public static bool IsManagedPath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path)
+            || path.IndexOfAny(['\\', ':', '\0']) >= 0
+            || path.StartsWith('/')
+            || Path.IsPathRooted(path)
+            || path == ManifestPath)
+        {
+            return false;
+        }
+
+        var segments = path.Split('/');
+        if (segments.Any(segment => segment.Length == 0 || segment is "." or ".."))
+        {
+            return false;
+        }
+
+        return ManagedPrefixes.Any(prefix => path.StartsWith(prefix, StringComparison.Ordinal) && path.Length > prefix.Length);
+    }
+
     public static IReadOnlyList<AiTarget> TargetsFor(string sourcePath)
     {
         const string rules = "docs/ai/rules/";

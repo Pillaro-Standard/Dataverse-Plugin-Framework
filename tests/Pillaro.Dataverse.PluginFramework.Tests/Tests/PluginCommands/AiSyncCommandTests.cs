@@ -158,6 +158,104 @@ public class AiSyncCommandTests
         Assert.False(File.Exists(stale));
     }
 
+    [Theory]
+    // The team's own file, inside the solution
+    [InlineData("Logic/Tasks/Contact/Keep.cs")]
+    [InlineData(".github/instructions/team.instructions.md")]
+    [InlineData(".pillaro/project-setup.md")]
+    // Outside the solution
+    [InlineData("../outside-ai-sync.txt")]
+    [InlineData(".pillaro/ai/../../../outside-ai-sync.txt")]
+    [InlineData("ABSOLUTE")]
+    public async Task AiSync_ManifestListingAFileOutsideTheManagedArea_NeverRemovesIt(string listed)
+    {
+        using var parent = new TempRoot();
+        var rootPath = parent.File("solution");
+        Directory.CreateDirectory(rootPath);
+        await PluginCommandRouter.RunAsync(["ai-sync", "--root", rootPath]);
+
+        var victim = listed switch
+        {
+            "ABSOLUTE" => parent.File("outside-ai-sync.txt"),
+            _ when listed.Contains("..", StringComparison.Ordinal) => parent.File("outside-ai-sync.txt"),
+            _ => Path.Combine(rootPath, listed.Replace('/', Path.DirectorySeparatorChar))
+        };
+        var entry = listed == "ABSOLUTE" ? victim.Replace("\\", "\\\\", StringComparison.Ordinal) : listed;
+        Directory.CreateDirectory(Path.GetDirectoryName(victim)!);
+        File.WriteAllText(victim, "not yours\n");
+        var manifestPath = Path.Combine(rootPath, ".pillaro", "ai", "manifest.json");
+        File.WriteAllText(manifestPath, File.ReadAllText(manifestPath).Replace("\"Files\": [", $"\"Files\": [\n    \"{entry}\",", StringComparison.Ordinal));
+
+        Assert.Equal(3, await PluginCommandRouter.RunAsync(["ai-sync", "--root", rootPath, "--check"]));
+        Assert.Equal(0, await PluginCommandRouter.RunAsync(["ai-sync", "--root", rootPath]));
+
+        Assert.True(File.Exists(victim), $"ai-sync removed {victim}");
+        Assert.DoesNotContain(listed == "ABSOLUTE" ? "outside-ai-sync" : listed, File.ReadAllText(manifestPath), StringComparison.Ordinal);
+        Assert.Equal(0, await PluginCommandRouter.RunAsync(["ai-sync", "--root", rootPath, "--check"]));
+    }
+
+    [Fact]
+    public async Task AiSync_ManagedFolderIsALinkOutOfTheSolution_RefusesAndWritesNothingThere()
+    {
+        using var parent = new TempRoot();
+        var rootPath = parent.File("solution");
+        var outside = parent.File("outside");
+        Directory.CreateDirectory(rootPath);
+        Directory.CreateDirectory(outside);
+        var link = Path.Combine(rootPath, ".pillaro");
+        try
+        {
+            Directory.CreateSymbolicLink(link, outside);
+        }
+        catch (Exception ex) when ((ex is IOException or UnauthorizedAccessException) && OperatingSystem.IsWindows())
+        {
+            // Windows without Developer Mode cannot create a symbolic link, but any user can create a
+            // junction, which a sync must refuse just the same.
+            using var mklink = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{outside}\"")
+            {
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            })!;
+            mklink.WaitForExit();
+            Assert.True(Directory.Exists(link), "the junction could not be created");
+        }
+
+        try
+        {
+            var exitCode = await PluginCommandRouter.RunAsync(["ai-sync", "--root", rootPath]);
+
+            Assert.Equal(1, exitCode);
+            var written = Directory.EnumerateFileSystemEntries(outside, "*", SearchOption.AllDirectories).ToList();
+            Assert.True(written.Count == 0, "written outside the solution: " + string.Join(", ", written));
+        }
+        finally
+        {
+            // Remove the link itself; a recursive delete of the parent cannot remove a junction.
+            Directory.Delete(link);
+        }
+    }
+
+    [Fact]
+    public void IsManagedPath_AcceptsOnlyRelativePathsInsideTheManagedFolders()
+    {
+        Assert.True(AiInstructionLayout.IsManagedPath(".pillaro/ai/rules/99-retired.md"));
+        Assert.True(AiInstructionLayout.IsManagedPath(".github/instructions/pillaro-old.instructions.md"));
+        Assert.True(AiInstructionLayout.IsManagedPath(".claude/skills/pillaro-old/SKILL.md"));
+        Assert.True(AiInstructionLayout.IsManagedPath(".agents/skills/pillaro-old/SKILL.md"));
+
+        Assert.False(AiInstructionLayout.IsManagedPath(AiInstructionLayout.ManifestPath));
+        Assert.False(AiInstructionLayout.IsManagedPath(".pillaro/ai/"));
+        Assert.False(AiInstructionLayout.IsManagedPath(".pillaro/ai/../../x"));
+        Assert.False(AiInstructionLayout.IsManagedPath(".pillaro/ai/./x"));
+        Assert.False(AiInstructionLayout.IsManagedPath(".pillaro/ai//x"));
+        Assert.False(AiInstructionLayout.IsManagedPath(".pillaro\\ai\\x"));
+        Assert.False(AiInstructionLayout.IsManagedPath("/etc/passwd"));
+        Assert.False(AiInstructionLayout.IsManagedPath("C:/Windows/win.ini"));
+        Assert.False(AiInstructionLayout.IsManagedPath("AGENTS.md"));
+        Assert.False(AiInstructionLayout.IsManagedPath(""));
+    }
+
     [Fact]
     public async Task AiSync_Check_ReturnsExitCode3WhenOutOfDateAnd0AfterASync()
     {
