@@ -100,28 +100,27 @@ internal static class AiInstructionSync
             }
         }
 
-        if (!options.CheckOnly)
-        {
-            WriteManifest(options.RootDirectory, managed.Keys);
-        }
+        // The manifest is part of the result: without it the next sync cannot remove files a newer
+        // version stops shipping, so a missing or outdated manifest makes --check fail as well.
+        var manifestPath = FullPath(options.RootDirectory, AiInstructionLayout.ManifestPath);
+        changes.Add(Apply(manifestPath, AiInstructionLayout.ManifestPath, AiText.ReadOrNull(manifestPath), ManifestText(managed.Keys), options.CheckOnly));
 
         return changes.OrderBy(change => change.Path, StringComparer.Ordinal).ToList();
     }
 
-    /// <summary>The solution root: the nearest folder with .git, else with a solution file, else the start folder.</summary>
+    /// <summary>
+    /// The solution root: the nearest folder, starting at <paramref name="startDirectory"/> and going up,
+    /// that holds .git, a .sln or a .slnx file; the start folder when there is none. Nearest wins, so a
+    /// solution inside a larger repository is synced on its own.
+    /// </summary>
     public static string FindRoot(string startDirectory)
     {
-        for (var directory = new DirectoryInfo(startDirectory); directory is not null; directory = directory.Parent)
+        for (var directory = new DirectoryInfo(Path.GetFullPath(startDirectory)); directory is not null; directory = directory.Parent)
         {
-            if (Directory.Exists(Path.Combine(directory.FullName, ".git")) || File.Exists(Path.Combine(directory.FullName, ".git")))
-            {
-                return directory.FullName;
-            }
-        }
-
-        for (var directory = new DirectoryInfo(startDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (directory.EnumerateFiles("*.sln").Any() || directory.EnumerateFiles("*.slnx").Any())
+            if (Directory.Exists(Path.Combine(directory.FullName, ".git"))
+                || File.Exists(Path.Combine(directory.FullName, ".git"))
+                || directory.EnumerateFiles("*.sln").Any()
+                || directory.EnumerateFiles("*.slnx").Any())
             {
                 return directory.FullName;
             }
@@ -202,10 +201,10 @@ internal static class AiInstructionSync
         }
     }
 
-    private static void WriteManifest(string root, IEnumerable<string> files)
+    private static string ManifestText(IEnumerable<string> files)
     {
         var manifest = new AiManifest("pillaro-dv ai-sync", files.ToList());
-        AiText.Write(FullPath(root, AiInstructionLayout.ManifestPath), JsonSerializer.Serialize(manifest, ManifestJson) + "\n");
+        return AiText.Normalize(JsonSerializer.Serialize(manifest, ManifestJson)) + "\n";
     }
 
     // No version: the files are the same in every solution synced from one package version, so the

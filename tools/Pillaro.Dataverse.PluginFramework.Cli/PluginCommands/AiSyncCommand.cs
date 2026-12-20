@@ -10,6 +10,7 @@ namespace Pillaro.Dataverse.PluginFramework.Cli.PluginCommands;
 internal static class AiSyncCommand
 {
     private static readonly string[] SupportedOptions = ["root", "logic-project", "tests-project", "check", "help"];
+    private static readonly string[] PathOptions = ["root", "logic-project", "tests-project"];
 
     public static Task<int> RunAsync(string[] args)
     {
@@ -26,6 +27,18 @@ internal static class AiSyncCommand
             if (unsupported.Count > 0)
             {
                 Console.Error.WriteLine($"Unsupported option(s): {string.Join(", ", unsupported.Select(name => "--" + name))}.");
+                return Task.FromResult(2);
+            }
+
+            // Decide before anything is written: a mistyped --check must never turn into a sync.
+            var invalid = InvalidOptions(options).ToList();
+            if (invalid.Count > 0)
+            {
+                foreach (var error in invalid)
+                {
+                    Console.Error.WriteLine(error);
+                }
+
                 return Task.FromResult(2);
             }
 
@@ -69,6 +82,22 @@ internal static class AiSyncCommand
         {
             Console.Error.WriteLine(ex.Message);
             return Task.FromResult(1);
+        }
+    }
+
+    private static IEnumerable<string> InvalidOptions(CommandLineOptions options)
+    {
+        if (options.Get("check") is { } checkValue)
+        {
+            yield return $"--check takes no value (got '{checkValue}').";
+        }
+
+        foreach (var name in PathOptions)
+        {
+            if (options.Names.Contains(name, StringComparer.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(options.Get(name)))
+            {
+                yield return $"--{name} needs a folder.";
+            }
         }
     }
 

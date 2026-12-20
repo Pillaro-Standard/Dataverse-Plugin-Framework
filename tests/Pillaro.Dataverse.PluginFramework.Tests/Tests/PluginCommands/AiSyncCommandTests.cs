@@ -23,6 +23,10 @@ public class AiSyncCommandTests
     [InlineData("ai/entry/copilot-instructions.md", ".github/copilot-instructions.md", "./AGENTS.md", "../AGENTS.md")]
     [InlineData("ai/entry/AGENTS.md", "AGENTS.md", "../../docs/ai/rules/", ".pillaro/ai/rules/")]
     [InlineData("docs/ai/rules/20-task.md", ".pillaro/ai/rules/20-task.md", "https://example.com/x", "https://example.com/x")]
+    // An absolute link to the framework's main branch follows the release like a relative one
+    [InlineData("docs/ai/rules/20-task.md", ".pillaro/ai/rules/20-task.md",
+        "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/task-model.md#x",
+        "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/1.3.0/docs/plugins/task-model.md#x")]
     [InlineData("docs/ai/rules/20-task.md", ".pillaro/ai/rules/20-task.md", "#naming", "#naming")]
     public void RewriteLink_PointsAtTheShippedCopyOrAtTheRelease(string sourcePath, string targetPath, string url, string expected)
     {
@@ -181,6 +185,106 @@ public class AiSyncCommandTests
         var exitCode = await PluginCommandRouter.RunAsync(args);
 
         Assert.Equal(2, exitCode);
+    }
+
+    [Theory]
+    // A value after --check would otherwise make it a value option, and the run a full sync
+    [InlineData("--check", "true")]
+    // A path option without its folder must not fall back to discovery
+    [InlineData("--root", null)]
+    [InlineData("--logic-project", null)]
+    [InlineData("--tests-project", null)]
+    public async Task AiSync_MalformedOption_ReturnsExitCode2AndWritesNothing(string option, string? value)
+    {
+        using var root = new TempRoot();
+        var args = new List<string> { "ai-sync" };
+        if (option != "--root")
+        {
+            args.AddRange(["--root", root.Path]);
+        }
+
+        args.Add(option);
+        if (value is not null)
+        {
+            args.Add(value);
+        }
+
+        var exitCode = await PluginCommandRouter.RunAsync([.. args]);
+
+        Assert.Equal(2, exitCode);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(root.Path));
+    }
+
+    [Fact]
+    public async Task AiSync_MissingManifest_IsOutOfDateAndCheckWritesNothing()
+    {
+        using var root = new TempRoot();
+        await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]);
+        File.Delete(root.File(AiInstructionLayout.ManifestPath));
+
+        var check = await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path, "--check"]);
+
+        Assert.Equal(3, check);
+        Assert.False(File.Exists(root.File(AiInstructionLayout.ManifestPath)), "--check must not write the manifest");
+
+        await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]);
+        Assert.Equal(0, await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path, "--check"]));
+    }
+
+    [Fact]
+    public async Task AiSync_IncompleteManifest_IsOutOfDate()
+    {
+        using var root = new TempRoot();
+        await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]);
+        var manifestPath = root.File(AiInstructionLayout.ManifestPath);
+        var manifest = File.ReadAllText(manifestPath);
+        File.WriteAllText(manifestPath, manifest.Replace("    \".claude/skills/pillaro-plan/SKILL.md\",\n", string.Empty, StringComparison.Ordinal)
+            .Replace("    \".claude/skills/pillaro-plan/SKILL.md\",\r\n", string.Empty, StringComparison.Ordinal));
+        var incomplete = File.ReadAllText(manifestPath);
+        Assert.NotEqual(manifest, incomplete);
+
+        var check = await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path, "--check"]);
+
+        Assert.Equal(3, check);
+        Assert.Equal(incomplete, File.ReadAllText(manifestPath));
+    }
+
+    [Fact]
+    public async Task FindRoot_SiblingSolutionsInOneRepository_SelectsTheNearestSolution()
+    {
+        using var repository = new TempRoot();
+        Directory.CreateDirectory(repository.File(".git"));
+        foreach (var name in new[] { "Alpha", "Beta" })
+        {
+            Directory.CreateDirectory(repository.File(name));
+            File.WriteAllText(repository.File($"{name}/{name}.slnx"), "<Solution />");
+            repository.WriteProject($"{name}/Logic/{name}.Logic.csproj", """<PackageReference Include="Pillaro.Dataverse.PluginFramework" Version="1.3.0" />""");
+            repository.WriteProject($"{name}/Tests/{name}.Tests.csproj", """<PackageReference Include="Pillaro.Dataverse.PluginFramework.Testing" Version="1.3.0" />""");
+            Directory.CreateDirectory(repository.File($"{name}/Logic/Tools/AI"));
+        }
+
+        foreach (var name in new[] { "Alpha", "Beta" })
+        {
+            var root = AiInstructionSync.FindRoot(repository.File($"{name}/Logic/Tools/AI"));
+            Assert.Equal(repository.File(name), root);
+
+            await PluginCommandRouter.RunAsync(["ai-sync", "--root", root]);
+            var setup = File.ReadAllText(Path.Combine(root, ".pillaro", "project-setup.md"));
+            Assert.Contains("`Logic`", setup, StringComparison.Ordinal);
+            Assert.Contains("`Tests`", setup, StringComparison.Ordinal);
+        }
+
+        Assert.False(File.Exists(repository.File("AGENTS.md")), "the repository root must stay untouched");
+    }
+
+    [Fact]
+    public void FindRoot_WithoutSolution_UsesTheNearestGitRoot()
+    {
+        using var repository = new TempRoot();
+        Directory.CreateDirectory(repository.File(".git"));
+        Directory.CreateDirectory(repository.File("src/Logic"));
+
+        Assert.Equal(repository.Path, AiInstructionSync.FindRoot(repository.File("src/Logic")));
     }
 
     private static List<string> BrokenRelativeLinks(string root)

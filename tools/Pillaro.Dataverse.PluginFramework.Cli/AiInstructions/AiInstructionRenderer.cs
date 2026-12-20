@@ -56,6 +56,16 @@ internal static class AiInstructionRenderer
 
     public static string RewriteLink(string sourcePath, string targetPath, string url, string gitRef)
     {
+        // A link written into a source as an absolute URL to this repository's main branch follows
+        // the release as well, so every framework link in one solution points at the same version.
+        foreach (var kind in new[] { "/blob/main/", "/tree/main/" })
+        {
+            if (url.StartsWith(RepositoryUrl + kind, StringComparison.Ordinal))
+            {
+                return RepositoryUrl + kind.Replace("main", gitRef, StringComparison.Ordinal) + url[(RepositoryUrl.Length + kind.Length)..];
+            }
+        }
+
         if (url.StartsWith('#')
             || url.StartsWith("http:", StringComparison.OrdinalIgnoreCase)
             || url.StartsWith("https:", StringComparison.OrdinalIgnoreCase)
