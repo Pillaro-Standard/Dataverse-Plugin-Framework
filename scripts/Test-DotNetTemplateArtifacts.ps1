@@ -197,6 +197,10 @@ function Invoke-CheckedCommand {
     }
 
     Push-Location $WorkingDirectory
+    # The exit code decides. Windows PowerShell turns any stderr line of a native command into a
+    # terminating error under 'Stop' - newer dotnet SDKs write an empty one on success.
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     try {
         if ($SuppressOutput) {
             & $FilePath @Arguments *> $null
@@ -205,12 +209,15 @@ function Invoke-CheckedCommand {
             & $FilePath @Arguments
         }
 
-        if ($LASTEXITCODE -ne 0) {
-            throw "Command failed with exit code $LASTEXITCODE`: $FilePath $($Arguments -join ' ')"
-        }
+        $exitCode = $LASTEXITCODE
     }
     finally {
+        $ErrorActionPreference = $previousPreference
         Pop-Location
+    }
+
+    if ($exitCode -ne 0) {
+        throw "Command failed with exit code $exitCode`: $FilePath $($Arguments -join ' ')"
     }
 }
 
@@ -250,6 +257,23 @@ function Test-DotNetTemplatePackage {
         $missing = $requiredEntries | Where-Object { -not $entries.ContainsKey($_) }
         if ($missing) {
             throw "Template package is missing required files: $($missing -join ', ')"
+        }
+
+        # Every managed AI file the snapshot's manifest lists must be in the package; a file dropped by
+        # an ignore rule or a pack item otherwise reaches users as a broken reference.
+        $aiManifestReader = New-Object System.IO.StreamReader($entries['content\Pillaro.Dataverse.PluginTemplate\.pillaro\ai\manifest.json'].Open())
+        try {
+            $aiManifest = $aiManifestReader.ReadToEnd() | ConvertFrom-Json
+        }
+        finally {
+            $aiManifestReader.Dispose()
+        }
+
+        $missingAiFiles = @($aiManifest.Files) |
+            ForEach-Object { 'content\Pillaro.Dataverse.PluginTemplate\' + ($_ -replace '/', '\') } |
+            Where-Object { -not $entries.ContainsKey($_) }
+        if ($missingAiFiles) {
+            throw "Template package is missing AI instruction files listed in .pillaro/ai/manifest.json: $($missingAiFiles -join ', ')"
         }
 
         $templateJsonEntry = $entries['content\Pillaro.Dataverse.PluginTemplate\.template.config\template.json']
@@ -416,6 +440,9 @@ function Invoke-DotNetNewSmoke {
         }
 
         try {
+            # Build as a clean checkout does: the git-ignored local settings file is not there.
+            Get-ChildItem -LiteralPath $generatedRoot -Recurse -File -Filter 'appsettings.Development.json' | Remove-Item -Force
+
             $msbuild = Get-MSBuildPath
             Invoke-CheckedCommand -FilePath $msbuild -Arguments @(
                 $solution.FullName,

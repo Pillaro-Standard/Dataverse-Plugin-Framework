@@ -69,30 +69,6 @@
       <Pack>true</Pack>
       <PackagePath>content\Pillaro.Dataverse.PluginTemplate\</PackagePath>
     </Content>
-    <!--
-      AI instructions for Claude Code, GitHub Copilot and Codex: the snapshot that
-      scripts/Update-TemplateAiInstructions.ps1 writes into the shared template source.
-    -->
-    <Content Include="$(DotNetNewSourceRoot)\AGENTS.md;$(DotNetNewSourceRoot)\CLAUDE.md">
-      <Pack>true</Pack>
-      <PackagePath>content\Pillaro.Dataverse.PluginTemplate\</PackagePath>
-    </Content>
-    <Content Include="$(DotNetNewSourceRoot)\.pillaro\**\*">
-      <Pack>true</Pack>
-      <PackagePath>content\Pillaro.Dataverse.PluginTemplate\.pillaro\</PackagePath>
-    </Content>
-    <Content Include="$(DotNetNewSourceRoot)\.github\**\*">
-      <Pack>true</Pack>
-      <PackagePath>content\Pillaro.Dataverse.PluginTemplate\.github\</PackagePath>
-    </Content>
-    <Content Include="$(DotNetNewSourceRoot)\.claude\**\*">
-      <Pack>true</Pack>
-      <PackagePath>content\Pillaro.Dataverse.PluginTemplate\.claude\</PackagePath>
-    </Content>
-    <Content Include="$(DotNetNewSourceRoot)\.agents\**\*">
-      <Pack>true</Pack>
-      <PackagePath>content\Pillaro.Dataverse.PluginTemplate\.agents\</PackagePath>
-    </Content>
     <Content Include="template\ProjectTemplate\Logic\Pillaro.Dataverse.PluginTemplate.Logic.csproj">
       <Pack>true</Pack>
       <PackagePath>content\Pillaro.Dataverse.PluginTemplate\Logic\</PackagePath>
@@ -170,8 +146,26 @@
     </Content>
   </ItemGroup>
 
-  <Target Name="PrepareDotNetNewTemplateContent" BeforeTargets="GenerateNuspec;Pack">
-    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(DotNetNewPrepareScript)&quot; -SourceRoot &quot;$(DotNetNewSourceRoot)&quot; -DestinationRoot &quot;$(DotNetNewStageRoot)&quot;" />
+  <!--
+    Stages the shared template source before the package files are collected. It runs before the build
+    as well, so the wildcard items below are added after the staging folder exists, also on a clean
+    checkout (a static wildcard item would be evaluated before this target runs).
+  -->
+  <Target Name="PrepareDotNetNewTemplateContent" BeforeTargets="BeforeBuild;_GetPackageFiles">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(DotNetNewPrepareScript)&quot; -SourceRoot &quot;$(DotNetNewSourceRoot)&quot; -DestinationRoot &quot;$(DotNetNewStageRoot)&quot; -LogicProjectFile &quot;$(MSBuildProjectDirectory)\template\ProjectTemplate\Logic\Pillaro.Dataverse.PluginTemplate.Logic.csproj&quot;" />
+
+    <!--
+      AI instructions for Claude Code, GitHub Copilot and Codex: the snapshot that
+      scripts/Update-TemplateAiInstructions.ps1 writes into the shared template source, with its
+      links pointed at the framework version of the generated projects by the prepare script.
+    -->
+    <ItemGroup>
+      <Content Include="$(DotNetNewStageRoot)\AGENTS.md;$(DotNetNewStageRoot)\CLAUDE.md" Pack="true" PackagePath="content\Pillaro.Dataverse.PluginTemplate\" />
+      <Content Include="$(DotNetNewStageRoot)\.pillaro\**\*" Pack="true" PackagePath="content\Pillaro.Dataverse.PluginTemplate\.pillaro\" />
+      <Content Include="$(DotNetNewStageRoot)\.github\**\*" Pack="true" PackagePath="content\Pillaro.Dataverse.PluginTemplate\.github\" />
+      <Content Include="$(DotNetNewStageRoot)\.claude\**\*" Pack="true" PackagePath="content\Pillaro.Dataverse.PluginTemplate\.claude\" />
+      <Content Include="$(DotNetNewStageRoot)\.agents\**\*" Pack="true" PackagePath="content\Pillaro.Dataverse.PluginTemplate\.agents\" />
+    </ItemGroup>
   </Target>
 
 </Project>

@@ -524,6 +524,9 @@ function Invoke-VisualStudioTemplateSmoke {
     $slnPath = $solution.FullName
     Invoke-CheckedCommand -FilePath 'dotnet' -Arguments (@('sln', $slnPath, 'add') + $projectFiles) -WorkingDirectory $generatedRoot
 
+    # Build as a clean checkout does: the git-ignored local settings file is not there.
+    Get-ChildItem -LiteralPath $generatedRoot -Recurse -File -Filter 'appsettings.Development.json' | Remove-Item -Force
+
     $msbuild = Get-MSBuildPath
     Invoke-CheckedCommand -FilePath $msbuild -Arguments @(
         $slnPath,

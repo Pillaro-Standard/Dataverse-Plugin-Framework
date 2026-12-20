@@ -98,9 +98,39 @@ Copy-Item (Join-Path $workTemplates 'Pillaro.Dataverse.PluginTemplate.DotNetNew\
 </configuration>
 "@ | Set-Content -Path (Join-Path $kitRoot 'nuget.config') -Encoding utf8
 
-Remove-Item -LiteralPath $work -Recurse -Force
-
 $template = Get-ChildItem $packages -Filter 'Pillaro.Dataverse.PluginTemplate.DotNetNew.*.nupkg' | Select-Object -First 1
+
+# A solution fresh from the template must already have the AI instructions the framework package's
+# own CLI would write. The template goes into a private hive, so installed templates stay as they are.
+Write-Host '== Check the AI instructions of a fresh solution with the packaged CLI'
+$hive = Join-Path $work 'template-hive'
+$fresh = Join-Path $work 'fresh\Kit.Check'
+dotnet new install $template.FullName --debug:custom-hive $hive | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Installing the template into the private hive failed.' }
+dotnet new pillaro-dataverse-plugin-dotnet --name Kit.Check --output $fresh --debug:custom-hive $hive | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Creating a solution from the template failed.' }
+
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$frameworkPackage = Get-ChildItem $packages -Filter "Pillaro.Dataverse.PluginFramework.$Version.nupkg" | Select-Object -First 1
+$packagedCli = Join-Path $work 'packaged-cli'
+$zip = [IO.Compression.ZipFile]::OpenRead($frameworkPackage.FullName)
+try {
+    foreach ($entry in $zip.Entries | Where-Object { $_.FullName -like 'tools/Deployment/pillaro-dv/*' -and $_.Name }) {
+        $target = Join-Path $packagedCli $entry.Name
+        New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
+    }
+}
+finally {
+    $zip.Dispose()
+}
+
+dotnet (Join-Path $packagedCli 'pillaro-dv.dll') ai-sync --root $fresh --check
+if ($LASTEXITCODE -ne 0) {
+    throw "A solution fresh from the template is not up to date for the packaged CLI $Version (ai-sync --check exit code $LASTEXITCODE)."
+}
+
+Remove-Item -LiteralPath $work -Recurse -Force
 Write-Host ''
 Write-Host "Kit ready: $kitRoot"
 Write-Host ''
