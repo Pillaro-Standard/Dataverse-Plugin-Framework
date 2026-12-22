@@ -10,6 +10,11 @@
 
 - The AppSource package creates the example configuration during install (#123). A managed solution carries tables but not their rows, so installing into a clean environment left the examples unusable: saving a Contact failed with *Key 'ForbiddenWords' value is null or empty* and creating a Task with *Primary autonumbering configuration does not exist for entity 'task'*. `PackageImportExtension.AfterPrimaryImport` now creates the two runtime settings and the primary autonumbering configuration, each only when missing.
 
+### Security
+
+- `System.Text.Json` 10.0.8 → 10.0.16 in the framework's `Plugins` project and both examples projects, with `System.IO.Pipelines` in the examples logic project, which 10.0.16 requires at the same version. 10.0.8 is affected by CVE-2026-128145 and CVE-2026-136570 (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89; high, denial of service), which every build reported as NU1903. The framework's plugin assembly merges the library, so the fix reaches an environment with the next export of the `PillaroFramework` and examples solutions.
+- `src/Pillaro.Dataverse.PluginFramework.Plugins/Tools/ILMerge/PostBuildAction-single-project.txt` is now in the repository. The project copies it to the output, but `*.txt` in `.gitignore` kept it out, so the solution did not build from a fresh clone (MSB3030). Its twin in the framework project was already tracked.
+
 ### Repository
 
 - Added `dynamics-365` and `csharp` to the repository's GitHub topics. 1.2.2 aligned the NuGet `PackageTags` across all four packages to include both, since neither term appeared in any of them and "Dynamics 365" is the most-searched term in this domain, but the repository's own GitHub topics were never updated to match.
