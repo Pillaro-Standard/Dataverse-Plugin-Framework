@@ -23,9 +23,10 @@ Check that every entity the task uses has an early-bound type:
 2. `EarlyBoundEntityFile` for it exists in **this** `Logic` project, with the attributes the task
    needs. Another project's early-bound files do not count.
 
-If either is missing, stop. Tell the developer to add the entity to `EarlyBoundSettings.json` and run
-`EarlyBoundGenerator`. Never edit `EarlyBound/` and never write late-bound code to get around it
-(PF-DATA-005–007).
+If either is missing, stop and tell the developer which entity and attributes to add to
+`EarlyBoundSettings.json`; they add it and run `EarlyBoundGenerator`, not you — not even after the plan is
+approved. Never edit `EarlyBound/` or `EarlyBoundSettings.json`, and never write late-bound code to get
+around it (PF-DATA-005–007).
 
 ## What to do
 
@@ -64,3 +65,8 @@ If either is missing, stop. Tell the developer to add the entity to `EarlyBoundS
 - Change the tests from step 2 to fit the implementation (PF-ENV-007). If a test is wrong, say so
   and ask.
 - Run `deploy`, or change registration beyond what the plan says.
+- Fill a gap the approval left open with your own rule. An open question approved without an answer
+  is implemented in the narrowest literal reading of the requirement — no added limits, lengths,
+  formats or triggers — and the choice is named in the report.
+- Switch from `DataServiceProvider` to `OrganizationServiceProvider`, or to another data context,
+  without the plan saying so (PF-DATA-001/002).

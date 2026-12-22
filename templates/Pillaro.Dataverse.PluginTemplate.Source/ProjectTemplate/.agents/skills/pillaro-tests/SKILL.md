@@ -20,17 +20,23 @@ Rules: [`tests.instructions.md`](../../../.github/instructions/pillaro-tests.ins
 Check that every entity and attribute the task and its tests use has an early-bound type in **this**
 `Logic` project: the entity is listed in `entityNamesFilter` in `EarlyBoundSettingsFile`, and
 `EarlyBoundEntityFile` exists with the needed attributes. If anything is missing, stop and tell the
-developer what to add and regenerate — no stub, no test, no late-bound workaround (PF-DATA-007).
+developer what to add and regenerate — no stub, no test, no late-bound workaround, and no edit of
+`EarlyBoundSettings.json` or run of the generator by you (PF-DATA-007).
 
 ## What to do
 
 1. Take the task's `tests:` list from the approved plan. Each entry becomes one test method with
    exactly that name: the happy path, one test per rejection asserting its exact message, and the
-   skip or no-change cases (PF-TEST-005). If the task has no plan yet, stop and run `pillaro-plan` first.
+   skip or no-change cases (PF-TEST-005). Where the approval settled a case the plan left open, the
+   name states the decided outcome (`…_KeepsAccountEmail`, not `…_HandlesClearedValue`). If the task has no plan yet, stop and run `pillaro-plan` first.
 2. Create `Tests/<Entity>/<TaskName>Tests.cs` in the shape of the reference test, with the `Owner`
    and `Category` traits. Ask for the owner's initials if you do not know them.
 3. Use the entity's repository for test data. If the repository's default record would fail the new
    task, or any other task on the same step, fix the default record in the repository, not in the test.
+   If an existing test of another task sends data the new rule rejects (it clears a value the new task
+   requires), give that test the data the rule needs without changing what it asserts — the plan lists
+   these tests. That is adapting test data to an approved rule, not weakening a test (PF-ENV-007); name
+   each such change in the report.
 4. So that the tests compile, create the task class as a stub in `Tasks/<Entity>/<TaskName>.cs` whose
    `AddValidations()` and `DoExecute()` throw `NotImplementedException`. Do not register it in the
    plugin yet — that is step 3.

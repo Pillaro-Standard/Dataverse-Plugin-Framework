@@ -71,6 +71,9 @@ validates, that includes checking the rule and rejecting.
   `HasPreImageWhen(x => x.Message == "Update")`, and register the image with exactly those columns.
   When the rule says "changes", compare the submitted value with the pre-image value in the chain, and
   test a resubmitted same value (PF-TASK-009).
+- On Create the target holds only the columns the caller sent; a column left out is empty. A rule that
+  **requires** a value must not be gated by `EntityWithAtLeastOneAttribute` on Create — a Create that
+  omits the columns would skip the task. Test it with the columns left out, not set to `null`.
 
 ## Data access
 

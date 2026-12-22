@@ -81,6 +81,12 @@ Plugin breakdown for R1, R2:
 
 State this list before writing any task — it is the first thing a reviewer checks.
 
+`ExamplePlugin` and `ExampleTask` from the template are samples, not a home for new tasks: propose a new
+`<Entity>Plugin`. They also register real steps on `contact`, so the plan that adds the first real
+plugin asks whether to remove them, recommended "remove". Once that is approved, delete both files and
+their `<Compile>` entries — never extend them, and never leave a `.cs` file in `Logic` that is
+excluded from the build.
+
 **Most requirements land in an existing plugin.** Before proposing a new one, look in `Plugins/` for
 `<Entity>Plugin`. In a mature solution it already exists and carries many tasks; the plan then says
 *extend* it, and names the existing step each new task joins (PF-REG-010):
@@ -217,6 +223,10 @@ Once the plan for a task is approved:
    against the dev environment (PF-ENV-*). A new task on a shared step can break its neighbours —
    a wider filtering attribute set, a stricter rejection, or a changed value makes their tests fail
    even though their code did not change.
+   A new **rejection** reaches further than its own step: list every existing test that sends the same
+   message to the same entity, at any stage, whose data the new rule would reject (a test that clears
+   the e-mail, when the new rule requires an e-mail or a phone). Put each in the plan — the data change
+   it needs, or the conflict between the two requirements as a question.
 
 ## What the plan looks like when it is done
 
@@ -226,7 +236,7 @@ The review artifact the consultant signs off, one block per requirement:
 R3 — Normalize the customer's phone number
   Plugin:      ContactPlugin (existing)                      — extend
   Task:        SetNormalizedPhoneNumber (new)                 Tasks/Contact/SetNormalizedPhoneNumber.cs
-  Step:        contact Create PreOperation Synchronous        existing; + filter telephone1; no image
+  Step:        contact Create PreOperation Synchronous        existing; no image (filters do not apply to Create)
                  order: SetMandatoryFields → SetNormalizedPhoneNumber → CheckDuplicity
   Step:        contact Update PreOperation Synchronous        existing; + filter telephone1; no image
                  order: SetNormalizedPhoneNumber → CheckDuplicity → RestrictStatusChange

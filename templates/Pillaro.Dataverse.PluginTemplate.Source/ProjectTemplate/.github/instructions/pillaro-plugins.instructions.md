@@ -41,7 +41,7 @@ declares the deployment metadata of its steps. All business logic is in tasks.
 - Always set `WithName($"{StepPrefix} <entity> <Message> <Stage> <Mode>")`. The name describes the
   coordinates, not the purpose (PF-REG-008/009).
 - Images: a pre-image never on Create, a post-image only in PostOperation and never on Delete,
-  `WithBothImage(...)` (framework 1.2.0 and later) only in PostOperation and not on Create or Delete,
+  `WithBothImage(...)` (framework 1.2.0 and later; one image of type Both) only in PostOperation and not on Create or Delete,
   no images on MainOperation (PF-REG-005). The image name must be exactly the name the task reads
   (`"image"` for `PreImage`).
 - A Custom API main operation is `RegisterTask<T>(PluginStage.Mainoperation, …)` together with

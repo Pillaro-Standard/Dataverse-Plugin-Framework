@@ -10,12 +10,12 @@
 | PF-TEST-002 | Create test records through `TestDataService.CreateTestEntity(...)`, not `OrganizationService.Create(...)`. | [testing.md](../../tests/testing.md) |
 | PF-TEST-003 | Test data comes from a repository in `Data/Repositories/` (`IAutoRegisteredTestDataRepository`). | [testing.md](../../tests/testing.md) |
 | PF-TEST-004 | Every test class has `[Trait("Owner", …)]` and `[Trait("Category", nameof(SomeTask))]`. `Owner` is the initials of the developer responsible for the task — ask if you do not know them; never copy a value from an example. | [testing.md](../../tests/testing.md) |
-| PF-TEST-005 | Cover the happy path. For each defined business rejection, test the fault and the required message. For tasks with no rejection, cover a relevant skip or no-change case and assert that no unintended write occurred. Never invent a rejection the requirement does not define. | [getting-started.md](../../plugins/getting-started.md) |
+| PF-TEST-005 | Cover the happy path. For each defined business rejection, test the fault and the required message. For tasks with no rejection, cover a relevant skip or no-change case and assert that no unintended write occurred — on the record the task would have written (the related account, not an unrelated one). Never invent a rejection the requirement does not define. | [getting-started.md](../../plugins/getting-started.md) |
 | PF-TEST-006 | Test code has zero warnings, same as production code. | [testing.md](../../tests/testing.md) |
 | PF-TEST-007 | NEVER run integration tests against an environment without explicit instruction to do so. | — |
 | PF-TEST-008 | A business rejection reaches the test as `FaultException<OrganizationServiceFault>` — never `InvalidPluginExecutionException` or `DataverseValidationException`. Assert the type **and** `ex.Detail.Message`. | live-verified |
 | PF-TEST-009 | After Act, re-read the record from Dataverse by Id and assert on that. Never assert on the object you sent. | observed in large production solutions |
-| PF-TEST-010 | Asynchronous steps: `await TestDataService.WaitOnAsyncProcess(id)`, then assert `GetAsyncProcessResults(id)` succeeded. NEVER `Thread.Sleep` / `Task.Delay`. | framework API |
+| PF-TEST-010 | Asynchronous steps: `await TestDataService.WaitOnAsyncProcess(id)`, then assert `GetAsyncProcessResults(id)` succeeded. NEVER `Thread.Sleep` / `Task.Delay`. A no-change test on an asynchronous step also waits: if the step still fires, wait for it before asserting; if the filter must keep it from firing, assert that `GetAsyncProcessResults(id)` has no job for the record. Never assert right after the request. | framework API |
 | PF-TEST-011 | Records created by a plugin, or through an impersonated service, are registered with `AddTestEntityToDelete(...)`. Relations that block deletion get an `ICleanupDeleteHandler`. | framework API |
 | PF-TEST-012 | A rule that depends on the user's role or business unit is tested on both sides, impersonating a user who has it and one who does not. NEVER rely on the test identity being an administrator. | observed gap |
 | PF-TEST-013 | The repository default record must pass **every** task on that entity and message, not just the one under test. Unique values come from a GUID fragment, not the clock. Reference data is queried by business key, never a hard-coded GUID. | observed in large production solutions |
@@ -142,8 +142,11 @@ using Pillaro.Dataverse.PluginFramework.Testing.Shared.Extensions;
 
 account.Id = TestDataService.CreateTestEntity(account);
 
-await TestDataService.WaitOnAsyncProcess(account.Id);
-Assert.True((await TestDataService.GetAsyncProcessResults(account.Id)).IsNewestProcessValid());
+// Default limits (40 attempts, 120 s) — pass other values only when the plan says why. Pass the
+// test's cancellation token: xUnit v3 warns (xUnit1051) when it is left out.
+var cancellation = TestContext.Current.CancellationToken;
+await TestDataService.WaitOnAsyncProcess(account.Id, cancellation: cancellation);
+Assert.True((await TestDataService.GetAsyncProcessResults(account.Id, cancellation: cancellation)).IsNewestProcessValid());
 
 // only now read back and assert the outcome
 ```

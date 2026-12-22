@@ -60,7 +60,12 @@ integration test project, the one that references `Pillaro.Dataverse.PluginFrame
 - When a rule applies only to a real change, test that resubmitting the same value changes nothing
   (PF-TASK-009).
 - Asynchronous steps: `await TestDataService.WaitOnAsyncProcess(id)`, then assert
-  `GetAsyncProcessResults(id)` succeeded. Never `Thread.Sleep` or `Task.Delay` (PF-TEST-010).
+  `GetAsyncProcessResults(id)` succeeded; pass `TestContext.Current.CancellationToken` and keep the
+  default limits. A no-change test waits too, or asserts that no job ran — never asserts right after the
+  request. Never `Thread.Sleep` or `Task.Delay` (PF-TEST-010).
+- A no-change test asserts on the record the task would have written (PF-TEST-005).
+- If another task's existing test now sends data a newly approved rule rejects, give it the data the
+  rule needs without changing its assertions, and say so in the report.
 - A rule that depends on the user's role or business unit is tested with a user who has it and one
   who does not, via `ConnectionService.GetOrganizationService(userId)` (PF-TEST-012).
 

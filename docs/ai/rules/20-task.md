@@ -94,8 +94,17 @@ pre-image in the chain:
 ```
 
 The pre-image must be registered with every column read this way, and validated with
-`HasPreImageWhen(x => x.Message == "Update")`. On Create the target is complete — no image needed.
+`HasPreImageWhen(x => x.Message == "Update")`. On Create there is no earlier value, so no image is
+needed — but the target holds **only the columns the caller sent**, not every column of the record.
+A column left out of a Create is simply empty.
 `examples/…/Tasks/Contact/UpdateAddressLabel.cs` is the reference implementation.
+
+A rule that **requires** a value ("a contact must have an e-mail or a phone") must therefore not be
+gated by `EntityWithAtLeastOneAttribute` on Create: a Create that omits both columns would skip the
+task and save the record the rule forbids. Run it on every Create and treat a missing column as
+empty; on Update, gate it by the columns it checks and read the others from the pre-image. Test it
+with a record whose columns are **left out**, not set to `null` — a column set to `null` is in the
+target and hides the bug.
 
 ## Pure predicates (PF-TASK-010)
 
