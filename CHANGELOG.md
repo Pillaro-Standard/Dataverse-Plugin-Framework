@@ -37,6 +37,10 @@
 - The `ValidateNames` tests were commented out; they run again (7 tests, passing against the examples environment) and assert the rejection synchronously.
 - Test folders mirror `Tasks/<Entity>/`: `Tests/Contacts` → `Tests/Contact`, `Tests/Tasks` → `Tests/Task`, with namespaces to match, and `AutoNumberingTest`/`SummarySyncTest` are now `AutoNumberingTests`/`SummarySyncTests`. Inside these namespaces the entity types are written `Logic.Contact` and `Logic.Task`, because the bare names now resolve to the namespaces.
 
+### Claude Code plugin
+
+- New Claude Code plugin marketplace in this repository (`.claude-plugin/marketplace.json`) with the `pillaro-dataverse` plugin: `/plugin install pillaro-dataverse --marketplace Pillaro-Standard/Dataverse-Plugin-Framework`. Its one skill checks where a solution stands — instructions already synced, framework without instructions, no solution yet, or plugins without the framework — and leads to the template or to `SyncAiInstructions.bat`. The workflow skills and rules stay in the package, so they always match the framework version the solution uses.
+
 ### Documentation
 
 - Added AI coding-agent instructions: `AGENTS.md` as the entry point, a rule catalog with stable IDs in `docs/ai/rules/`, exact verification commands in `docs/ai/verify.md`, and `docs/ai/analysis-workflow.md`, which takes a consultant's plain-language requirement to a reviewable plan (plugins, tasks, steps, tests) before any code is written. The rules were exercised end to end: a project generated from the template, a plan, failing tests, implementation and deployment to a live environment, with integration tests passing. Several findings above came out of that run.

@@ -1,0 +1,13 @@
+{
+  "name": "pillaro",
+  "owner": {
+    "name": "Pillaro"
+  },
+  "plugins": [
+    {
+      "name": "pillaro-dataverse",
+      "source": "./plugin",
+      "description": "Build Dataverse / Dynamics 365 plugins with the Pillaro Dataverse Plugin Framework: from a consultant's requirements to a reviewed plan, tests first, then the implementation and its registration."
+    }
+  ]
+}
