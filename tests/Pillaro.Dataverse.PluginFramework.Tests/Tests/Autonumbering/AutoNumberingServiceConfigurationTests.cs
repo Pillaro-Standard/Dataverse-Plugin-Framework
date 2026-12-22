@@ -45,7 +45,7 @@ public class AutoNumberingServiceConfigurationTests
         var query = Assert.IsType<QueryExpression>(Assert.Single(service.Queries));
 
         var stateCondition = Assert.Single(
-            query.Criteria.Conditions.Where(c => c.AttributeName == "statecode"));
+            query.Criteria.Conditions, c => c.AttributeName == "statecode");
 
         Assert.Equal(ConditionOperator.Equal, stateCondition.Operator);
         Assert.Equal(0, Assert.Single(stateCondition.Values));

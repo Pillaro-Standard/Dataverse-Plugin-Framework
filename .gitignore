@@ -362,13 +362,14 @@ MigrationBackup/
 FodyWeavers.xsd
 *.txt
 !templates/Pillaro.Dataverse.PluginTemplate.Source/ProjectTemplate/LICENSE.txt
+# Reference copies of the examples in the template's AI instructions (ai-sync output)
+!/templates/Pillaro.Dataverse.PluginTemplate.Source/ProjectTemplate/.pillaro/ai/examples/*.cs.txt
 *.bak
 /examples/Pillaro.Dataverse.PluginFramework.Examples.Tests/appsettings.Development.json
 /tests/Pillaro.Dataverse.PluginFramework.Tests/appsettings.Development.json
 /examples/Pillaro.Dataverse.PluginFramework.Examples.Tests/appsettings.Development.json
 /tests/Pillaro.Dataverse.PluginFramework.Tests/appsettings.Development.json
 /.vscode
-/.github
 
 # Local nuget.exe used for packaging
 tools/nuget.exe
