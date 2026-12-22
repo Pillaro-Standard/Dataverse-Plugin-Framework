@@ -24,8 +24,8 @@ public class ExamplePlugin : PluginBase
             .PreValidation()
             .Synchronous()
             .WithName($"{StepPrefix} contact Create PreValidation Synchronous")
-            .Rank(1)
-            .WithFilteringAttributes("firstname", "lastname");
+            // No filtering attributes on Create: Dataverse evaluates them on Update only.
+            .Rank(1);
 
         registration
             .OnUpdate("contact", "$guid2$")

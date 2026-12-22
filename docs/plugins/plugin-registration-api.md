@@ -200,35 +200,10 @@ If you need to generate these types for your solution, see [Early-Bound Entity G
 
 ## Filtering Attributes
 
-Filtering attributes are stored on `sdkmessageprocessingstep.filteringattributes`, which Dataverse accepts for any message. They can be declared on every step this API can register, with either `WithFilteringAttributes(...)` or its alias `WhenChanged(...)`, and with either string constants or typed expressions.
+Filtering attributes are stored on `sdkmessageprocessingstep.filteringattributes`. Declare them with either `WithFilteringAttributes(...)` or its alias `WhenChanged(...)`, and with either string constants or typed expressions.
 
-For Create steps:
-
-~~~csharp
-// Early-bound with constants
-registration
-    .OnCreate<Contact>("00000000-0000-0000-0000-000000000000")
-    .PreValidation()
-    .Synchronous()
-    .Rank(1)
-    .WithFilteringAttributes(Contact.Fields.FirstName, Contact.Fields.LastName);
-
-// Early-bound with typed expressions
-registration
-    .OnCreate<Contact>("00000000-0000-0000-0000-000000000000")
-    .PreValidation()
-    .Synchronous()
-    .Rank(1)
-    .WithFilteringAttributes(c => c.FirstName, c => c.LastName);
-
-// String-based
-registration
-    .OnCreate("contact", "00000000-0000-0000-0000-000000000000")
-    .PreValidation()
-    .Synchronous()
-    .Rank(1)
-    .WithFilteringAttributes("firstname", "lastname");
-~~~
+> [!IMPORTANT]
+> Dataverse evaluates filtering attributes on Update, not on Create. The API accepts them on a Create step and Dataverse stores them, but the step still runs on every Create. Leave them out there and decide in the task's validation chain whether the submitted columns concern it.
 
 For Update steps, use `WhenChanged(...)` or `WithFilteringAttributes(...)`. `WhenChanged(...)` is preferred for readability:
 

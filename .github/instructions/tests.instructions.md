@@ -73,7 +73,7 @@ integration test project, the one that references `Pillaro.Dataverse.PluginFrame
 - The connection string comes from user-secrets or an environment variable. Never write it anywhere
   (PF-ENV-002).
 - Before the first run, check two things: the test project's `Pillaro.Dataverse.PluginFramework.Testing`
-  is new enough to implement the check (first release after 1.2.2 — a separate package from the
+  is new enough to implement the check (1.3.0 — a separate package from the
   framework), and the test settings set `ExpectedEnvironmentUrl` to the intended dev environment.
   `TestFixture` then refuses any other environment. If either is unverified, stop after the offline
   build and report what is missing. Never bypass the check (PF-ENV-006).

@@ -33,7 +33,7 @@ These apply whenever you have been given a connection to a real Dataverse enviro
 | PF-ENV-003 | Create data ONLY through `TestDataService.CreateTestEntity(...)`, so cleanup works (PF-TEST-002). |
 | PF-ENV-004 | NEVER delete or modify records you did not create in the current run. |
 | PF-ENV-005 | NEVER run deployment or register an assembly yourself (PF-PROC-005) — you test against what is already deployed. |
-| PF-ENV-006 | Before running integration tests, verify the connected environment against `ExpectedEnvironmentUrl`; stop on mismatch. `TestFixture` does this only when the setting is present **and** the test project's `Pillaro.Dataverse.PluginFramework.Testing` is new enough to read it (first release after 1.2.2 — it is a separate package from the framework). If either is unverified, stop after the offline build and report what is missing. Never bypass or remove the check. |
+| PF-ENV-006 | Before running integration tests, verify the connected environment against `ExpectedEnvironmentUrl`; stop on mismatch. `TestFixture` does this only when the setting is present **and** the test project's `Pillaro.Dataverse.PluginFramework.Testing` is new enough to read it (1.3.0 — it is a separate package from the framework). If either is unverified, stop after the offline build and report what is missing. Never bypass or remove the check. |
 | PF-ENV-007 | A failing integration test is fixed by fixing the task, or escalated to a human. NEVER "fixed" by editing the test to pass. |
 
 ## Test-first for a new task (TDD loop)

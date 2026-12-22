@@ -30,8 +30,7 @@ public sealed class ContactPlugin : PluginBase
             .OnCreate<Contact>("<step-id-from-a-human>")
             .PreValidation()
             .Synchronous()
-            .WithName($"{StepPrefix} contact Create PreValidation Synchronous")
-            .WithFilteringAttributes(c => c.FirstName, c => c.LastName);
+            .WithName($"{StepPrefix} contact Create PreValidation Synchronous");
 
         registration
             .OnUpdate<Contact>("<step-id-from-a-human>")

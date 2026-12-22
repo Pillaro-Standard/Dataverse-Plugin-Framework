@@ -94,8 +94,8 @@ Exact commands: [`docs/ai/verify.md`](./docs/ai/verify.md). Summary:
 
 `<cliDll>` is the CLI bundled in the framework package — its path is the `$cliDll` line of
 `Plugins/Tools/Deployment/DeployPlugins.ps1`. Both commands run offline and return a non-zero exit
-code on failure; treat that as a hard stop. They exist only from the framework release **after
-1.2.2**: if `dotnet <cliDll> --help` lists only `deploy`, skip steps 2–3 and say so in your report
+code on failure; treat that as a hard stop. They exist only from framework **1.3.0**
+(release candidates included): if `dotnet <cliDll> --help` lists only `deploy`, skip steps 2–3 and say so in your report
 (never install another CLI to get around it). `deploy` runs the same validation before it writes
 anything, so the human's deployment still catches registration errors.
 
@@ -112,8 +112,8 @@ The rules describe the current framework. Before relying on a feature, read the 
 | Feature | Needs |
 |---|---|
 | Update queue `TaskContext.AddEntityToUpdate(...)` (PF-DATA-010), `WithBothImage(...)`, `ServiceUser` | 1.2.0 — on older versions the queue is never written; update the target directly instead |
-| CLI `manifest` / `validate`; early-bound namespace default without `.EarlyBound` | first release after 1.2.2 |
-| `ExpectedEnvironmentUrl` check in the test fixture (PF-ENV-006) | `Pillaro.Dataverse.PluginFramework.Testing` in the **test project** — a separate package from the framework — first release after 1.2.2. With an older one the setting is ignored: no integration tests, only the offline build |
+| CLI `manifest` / `validate`; early-bound namespace default without `.EarlyBound` | 1.3.0, release candidates included |
+| `ExpectedEnvironmentUrl` check in the test fixture (PF-ENV-006) | `Pillaro.Dataverse.PluginFramework.Testing` in the **test project** — a separate package from the framework — 1.3.0, release candidates included. With an older one the setting is ignored: no integration tests, only the offline build |
 
 A project generated from template 1.0.3 or older predates PF-BUILD-006: check that the `Plugins`
 project declares `ProxyTypesAssemblyAttribute` and the `Logic` project sets

@@ -51,7 +51,7 @@ dotnet $cliDll validate --manifest artifacts/plugin-manifest.json
 if ($LASTEXITCODE -ne 0) { throw "validate failed with exit code $LASTEXITCODE." }
 ```
 
-`manifest` and `validate` ship from the framework release after 1.2.2. If `--help` lists only
+`manifest` and `validate` ship from framework 1.3.0. If `--help` lists only
 `deploy`, skip them and say so in your report; `deploy` runs the same validation before it writes
 anything. Template projects put build output directly in `bin\Release\` (no `net462` subfolder).
 

@@ -19,9 +19,7 @@ namespace Pillaro.Dataverse.PluginFramework.Examples.Logic.Plugins
                 .PreOperation()
                 .Synchronous()
                 .WithName($"{StepPrefix} task Create PreOperation Synchronous")
-                .Rank(1)
-                // Typed attribute selection is available on Create steps too, not only on Update.
-                .WithFilteringAttributes(t => t.Subject);
+                .Rank(1);
 
             registration
                 .OnCreate<Task>("a14d984d-0f31-f111-88b4-000d3ab2695d")

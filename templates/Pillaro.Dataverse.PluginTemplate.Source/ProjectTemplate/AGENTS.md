@@ -90,8 +90,8 @@ packages and a partial upgrade leaves them different:
 | Feature | Needs |
 |---|---|
 | Update queue `TaskContext.AddEntityToUpdate(...)` (PF-DATA-010), `WithBothImage(...)`, `ServiceUser` | 1.2.0 — on older versions the queue is never written; update the target directly instead |
-| CLI `manifest` / `validate`; early-bound namespace default without `.EarlyBound`; these AI instructions | first release after 1.2.2 |
-| `ExpectedEnvironmentUrl` check in the test fixture (PF-ENV-006) | `Pillaro.Dataverse.PluginFramework.Testing` in the **test project** — a separate package from the framework — first release after 1.2.2. With an older one the setting is ignored: no integration tests, only the offline build |
+| CLI `manifest` / `validate`; early-bound namespace default without `.EarlyBound`; these AI instructions | 1.3.0, release candidates included |
+| `ExpectedEnvironmentUrl` check in the test fixture (PF-ENV-006) | `Pillaro.Dataverse.PluginFramework.Testing` in the **test project** — a separate package from the framework — 1.3.0, release candidates included. With an older one the setting is ignored: no integration tests, only the offline build |
 
 If a feature the work needs is missing, say so in the plan — never assume it silently works.
 

@@ -24,9 +24,9 @@ requirements, then `pillaro-tests` and `pillaro-implement` for each approved tas
 ## 2. The solution uses the framework, but has no instructions
 
 A project references the `Pillaro.Dataverse.PluginFramework` package. The instructions need a
-version **newer than 1.2.2** — read the version in that project file.
+version **1.3.0 or newer** (a `1.3.0-rc` counts) — read the version in that project file.
 
-- **Newer than 1.2.2:** after one build, run `Tools\AI\SyncAiInstructions.bat` in the `Logic` project
+- **1.3.0 or newer:** after one build, run `Tools\AI\SyncAiInstructions.bat` in the `Logic` project
   (or `pwsh Tools/AI/SyncAiInstructions.ps1`). It writes `AGENTS.md`, `CLAUDE.md`, the rules in
   `.pillaro/ai/`, the Copilot instructions and the three skills into the solution root. Tell the user
   to review and commit them, then start a new session so the skills are loaded.

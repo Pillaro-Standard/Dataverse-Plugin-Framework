@@ -25,12 +25,11 @@ namespace Pillaro.Dataverse.PluginFramework.Examples.Logic.Plugins
                 .PreValidation()
                 .Synchronous()
                 .WithName($"{StepPrefix} contact Create PreValidation Synchronous")
-                .Rank(1)
-                // Typed attribute selection is available on Create steps too, not only on Update.
-                .WithFilteringAttributes(c => c.FirstName, c => c.LastName)
-                ;
+                // No filtering attributes on Create: Dataverse evaluates them on Update only, so the
+                // tasks decide from the submitted columns whether they apply.
+                .Rank(1);
 
-            registration                
+            registration
                 .OnUpdate<Contact>("5056ef4c-0e08-f111-8407-000d3ab261ac")
                 .PreValidation()
                 .Synchronous()
@@ -43,17 +42,7 @@ namespace Pillaro.Dataverse.PluginFramework.Examples.Logic.Plugins
                 .PreOperation()
                 .Synchronous()
                 .WithName($"{StepPrefix} contact Create PreOperation Synchronous")
-                .Rank(1)
-                .WithFilteringAttributes(
-                    c => c.FirstName,
-                    c => c.LastName,
-                    c => c.Address1_Line1,
-                    c => c.Address1_Line2,
-                    c => c.Address1_Line3,
-                    c => c.Address1_City,
-                    c => c.Address1_PostalCode,
-                    c => c.Address1_StateOrProvince,
-                    c => c.Address1_Country);
+                .Rank(1);
 
             registration
                 .OnUpdate<Contact>("5072086e-1508-f111-8407-000d3ab261ac")

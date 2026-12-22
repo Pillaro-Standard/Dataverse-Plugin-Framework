@@ -11,7 +11,7 @@
 | PF-REG-001 | `RegisterTask(...)` (runtime) and `Register(...)` (deployment) MUST stay aligned — stage, message, entity, mode: every message a `RegisterTask(...)` lists has its own step. Changing one means checking the other, and the generated manifest is compared with the plan — `validate` cannot see a step that was never declared. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
 | PF-REG-002 | Step ID and image ID MUST be non-empty GUIDs; the validator rejects `Guid.Empty` and placeholder patterns. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
 | PF-REG-003 | NEVER invent a GUID without an explicit policy for where it comes from. | — |
-| PF-REG-004 | A synchronous Update step MUST have filtering attributes; prefer `WhenChanged(...)` for readability and typed flow. Dataverse evaluates filtering attributes on Update only: a Create step runs on every Create whatever its filter says, so never rely on a filter to skip a Create — gate it in the task's validation chain. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
+| PF-REG-004 | A synchronous Update step MUST have filtering attributes; prefer `WhenChanged(...)` for readability and typed flow. Dataverse evaluates filtering attributes on Update only: a Create step runs on every Create whatever its filter says, so do not put one there and never rely on it to skip a Create — gate it in the task's validation chain. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
 | PF-REG-005 | Pre-images: PreValidation, PreOperation or PostOperation, never on Create. Post-images: PostOperation only, never on Delete. `WithBothImage(...)`: PostOperation, not Create/Delete; it registers **one** image of type Both with the same columns for pre and post — plan it as one image. MainOperation (Custom API): no images. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
 | PF-REG-006 | Image keys (entity alias, defaulting to the image name) unique within the pre-image and within the post-image collection of a step; image IDs unique across the manifest. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
 | PF-REG-007 | In `Register(...)` select attributes with typed selectors (`c => c.FirstName`), as `/examples` do. String literals only in the shipped template example; for new code a missing early-bound type is a stop (PF-DATA-007/009). | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
@@ -48,8 +48,7 @@ registration
     .OnCreate<Contact>("<create-step-id-from-the-developer>")
     .PreOperation()
     .Synchronous()
-    .WithName($"{StepPrefix} contact Create PreOperation Synchronous")
-    .WithFilteringAttributes(c => c.Address1_Line1, c => c.Address1_City /* ... */);
+    .WithName($"{StepPrefix} contact Create PreOperation Synchronous");   // no filter on Create (PF-REG-004)
 
 registration
     .OnUpdate<Contact>("<update-step-id-from-the-developer>")
