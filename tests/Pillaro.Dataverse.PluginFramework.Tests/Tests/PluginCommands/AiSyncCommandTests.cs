@@ -228,6 +228,7 @@ public class AiSyncCommandTests
             Assert.Equal(1, exitCode);
             var written = Directory.EnumerateFileSystemEntries(outside, "*", SearchOption.AllDirectories).ToList();
             Assert.True(written.Count == 0, "written outside the solution: " + string.Join(", ", written));
+            Assert.False(File.Exists(Path.Combine(rootPath, "AGENTS.md")), "nothing may be written before the refusal");
         }
         finally
         {
@@ -254,6 +255,105 @@ public class AiSyncCommandTests
         Assert.False(AiInstructionLayout.IsManagedPath("C:/Windows/win.ini"));
         Assert.False(AiInstructionLayout.IsManagedPath("AGENTS.md"));
         Assert.False(AiInstructionLayout.IsManagedPath(""));
+    }
+
+    [Theory]
+    // A sentence that mentions the marker
+    [InlineData("The framework block starts at the `<!-- pillaro:begin` comment below.\n")]
+    // An inline example of both markers
+    [InlineData("Never edit inside `<!-- pillaro:begin -->` … `<!-- pillaro:end -->`.\n")]
+    // A fenced example of both markers
+    [InlineData("```md\n<!-- pillaro:begin — example -->\nexample\n<!-- pillaro:end -->\n```\n")]
+    public async Task AiSync_TeamTextMentioningTheMarkers_IsKept(string mention)
+    {
+        using var root = new TempRoot();
+        await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]);
+        var agents = root.File("AGENTS.md");
+        var team = "# Our solution\n\n" + mention + "TEAM RULE A\n\n";
+        File.WriteAllText(agents, team + File.ReadAllText(agents) + "\nTEAM RULE B\n");
+
+        Assert.Equal(0, await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]));
+
+        var text = File.ReadAllText(agents);
+        Assert.StartsWith(team, text, StringComparison.Ordinal);
+        Assert.EndsWith("\nTEAM RULE B\n", text, StringComparison.Ordinal);
+        Assert.Equal(1, Regex.Matches(text, "^<!-- pillaro:end -->$", RegexOptions.Multiline).Count - (mention.Contains("```", StringComparison.Ordinal) ? 1 : 0));
+    }
+
+    [Theory]
+    [InlineData("<!-- pillaro:begin -->\nold\n")]
+    [InlineData("<!-- pillaro:begin -->\na\n<!-- pillaro:end -->\n<!-- pillaro:begin -->\nb\n<!-- pillaro:end -->\n")]
+    [InlineData("<!-- pillaro:end -->\n<!-- pillaro:begin -->\n")]
+    public async Task AiSync_MalformedBlock_RefusesAndChangesNothing(string content)
+    {
+        using var root = new TempRoot();
+        var agents = root.File("AGENTS.md");
+        File.WriteAllText(agents, "# Ours\n" + content);
+
+        var exitCode = await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]);
+
+        Assert.Equal(1, exitCode);
+        Assert.Equal("# Ours\n" + content, File.ReadAllText(agents));
+        Assert.False(File.Exists(root.File("CLAUDE.md")), "nothing may be written before the refusal");
+    }
+
+    [Fact]
+    public async Task AiSync_TeamFileNotInUtf8_RefusesAndChangesNothing()
+    {
+        using var root = new TempRoot();
+        var claude = root.File("CLAUDE.md");
+        // "Pravidla týmu: žádné změny" in Windows-1250
+        var bytes = new byte[] { 0x50, 0x72, 0x61, 0x76, 0x69, 0x64, 0x6C, 0x61, 0x20, 0x74, 0xFD, 0x6D, 0x75, 0x3A, 0x20, 0x9E, 0xE1, 0x64, 0x6E, 0xE9, 0x0A };
+        File.WriteAllBytes(claude, bytes);
+
+        var exitCode = await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]);
+
+        Assert.Equal(1, exitCode);
+        Assert.Equal(bytes, File.ReadAllBytes(claude));
+        Assert.False(File.Exists(root.File("AGENTS.md")), "nothing may be written before the refusal");
+    }
+
+    [Fact]
+    public async Task AiSync_TeamFileWithBomAndCrlf_KeepsBothAndTheTeamsBytes()
+    {
+        using var root = new TempRoot();
+        var agents = root.File("AGENTS.md");
+        var team = "# Naše řešení\r\n\r\nPravidlo týmu.\r\n";
+        File.WriteAllBytes(agents, [0xEF, 0xBB, 0xBF, .. System.Text.Encoding.UTF8.GetBytes(team)]);
+
+        Assert.Equal(0, await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]));
+
+        var bytes = File.ReadAllBytes(agents);
+        Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, bytes[..3]);
+        var text = System.Text.Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+        Assert.DoesNotContain(Regex.Replace(text, "\r\n", string.Empty), "\n", StringComparison.Ordinal);
+        Assert.EndsWith(team, text, StringComparison.Ordinal);
+        Assert.Equal(0, await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path, "--check"]));
+    }
+
+    [Fact]
+    public async Task AiSync_ManifestEntryDifferingOnlyInCase_NeverRemovesTheShippedFile()
+    {
+        using var root = new TempRoot();
+        await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]);
+        var manifestPath = root.File(AiInstructionLayout.ManifestPath);
+        File.WriteAllText(manifestPath, File.ReadAllText(manifestPath).Replace("\".pillaro/ai/verify.md\"", "\".pillaro/ai/Verify.md\"", StringComparison.Ordinal));
+
+        Assert.Equal(0, await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]));
+
+        Assert.True(File.Exists(root.File(".pillaro/ai/verify.md")));
+        Assert.Equal(0, await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path, "--check"]));
+    }
+
+    [Theory]
+    [InlineData("-check")]
+    [InlineData("check")]
+    public async Task AiSync_SingleDashOrBareWord_ReturnsExitCode2(string option)
+    {
+        using var root = new TempRoot();
+
+        Assert.Equal(2, await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path, option]));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(root.Path));
     }
 
     [Fact]

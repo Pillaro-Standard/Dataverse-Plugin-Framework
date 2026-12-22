@@ -46,8 +46,12 @@ internal static class AiInstructionSync
 
     public static IReadOnlyList<AiSyncChange> Run(IReadOnlyDictionary<string, string> sources, AiSyncOptions options)
     {
+        // Plan first, write last: every path is checked and every team file read and parsed before the
+        // first write, so a refusal or a malformed file leaves the solution exactly as it was.
         var gitRef = AiInstructionRenderer.GitRefFor(options.Version);
         var changes = new List<AiSyncChange>();
+        var writes = new List<PlannedWrite>();
+        var deletes = new List<string>();
         var managed = new SortedDictionary<string, string>(StringComparer.Ordinal);
 
         foreach (var (sourcePath, content) in sources)
@@ -64,9 +68,19 @@ internal static class AiInstructionSync
                         break;
 
                     case AiTargetKind.Block:
-                        var existing = AiText.ReadOrNull(fullPath);
+                        var team = AiText.ReadTeamFile(fullPath, target.Path);
                         BlockSeedTails.TryGetValue(target.Path, out var seedTail);
-                        changes.Add(Apply(fullPath, target.Path, existing, ApplyBlock(existing, rendered, seedTail), options.CheckOnly));
+                        string updated;
+                        try
+                        {
+                            updated = ApplyBlock(team?.Text, rendered, seedTail);
+                        }
+                        catch (FormatException ex)
+                        {
+                            throw new InvalidOperationException($"{target.Path}: {ex.Message} Fix the file by hand and run ai-sync again; nothing was changed.", ex);
+                        }
+
+                        Plan(changes, writes, new(target.Path, fullPath, updated, team?.Format), team?.Text);
                         break;
 
                     case AiTargetKind.Seed:
@@ -76,7 +90,7 @@ internal static class AiInstructionSync
                             break;
                         }
 
-                        changes.Add(Apply(fullPath, target.Path, null, FillProjectSetup(rendered, options), options.CheckOnly));
+                        Plan(changes, writes, new(target.Path, fullPath, FillProjectSetup(rendered, options), null), null);
                         break;
                 }
             }
@@ -85,10 +99,12 @@ internal static class AiInstructionSync
         foreach (var (path, content) in managed)
         {
             var fullPath = FullPath(options.RootDirectory, path);
-            changes.Add(Apply(fullPath, path, AiText.ReadOrNull(fullPath), content, options.CheckOnly));
+            Plan(changes, writes, new(path, fullPath, content, null), AiText.ReadOrNull(fullPath));
         }
 
-        foreach (var stale in ReadManifest(options.RootDirectory).Except(managed.Keys, StringComparer.Ordinal).Distinct(StringComparer.Ordinal))
+        // Case-insensitive: on Windows and macOS a file renamed only in letter case is the same file,
+        // and removing the old name would remove the file just written.
+        foreach (var stale in ReadManifest(options.RootDirectory).Except(managed.Keys, StringComparer.OrdinalIgnoreCase).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             if (!AiInstructionLayout.IsManagedPath(stale))
             {
@@ -99,24 +115,46 @@ internal static class AiInstructionSync
             }
 
             var fullPath = FullPath(options.RootDirectory, stale);
-            if (!File.Exists(fullPath))
+            if (File.Exists(fullPath))
             {
-                continue;
-            }
-
-            changes.Add(new(stale, AiSyncAction.Removed));
-            if (!options.CheckOnly)
-            {
-                File.Delete(fullPath);
+                changes.Add(new(stale, AiSyncAction.Removed));
+                deletes.Add(fullPath);
             }
         }
 
         // The manifest is part of the result: without it the next sync cannot remove files a newer
         // version stops shipping, so a missing or outdated manifest makes --check fail as well.
         var manifestPath = FullPath(options.RootDirectory, AiInstructionLayout.ManifestPath);
-        changes.Add(Apply(manifestPath, AiInstructionLayout.ManifestPath, AiText.ReadOrNull(manifestPath), ManifestText(managed.Keys), options.CheckOnly));
+        Plan(changes, writes, new(AiInstructionLayout.ManifestPath, manifestPath, ManifestText(managed.Keys), null), AiText.ReadOrNull(manifestPath));
+
+        if (!options.CheckOnly)
+        {
+            foreach (var write in writes)
+            {
+                AiText.Write(write.FullPath, write.Content, write.Format);
+            }
+
+            foreach (var path in deletes)
+            {
+                File.Delete(path);
+            }
+        }
 
         return changes.OrderBy(change => change.Path, StringComparer.Ordinal).ToList();
+    }
+
+    private sealed record PlannedWrite(string Path, string FullPath, string Content, AiTextFormat? Format);
+
+    private static void Plan(List<AiSyncChange> changes, List<PlannedWrite> writes, PlannedWrite write, string? existing)
+    {
+        if (existing is not null && string.Equals(existing, write.Content, StringComparison.Ordinal))
+        {
+            changes.Add(new(write.Path, AiSyncAction.Unchanged));
+            return;
+        }
+
+        changes.Add(new(write.Path, existing is null ? AiSyncAction.Created : AiSyncAction.Updated));
+        writes.Add(write);
     }
 
     /// <summary>
@@ -148,36 +186,52 @@ internal static class AiInstructionSync
             return block + (seedTail ?? string.Empty);
         }
 
-        var begin = existing.IndexOf(BlockBeginPrefix, StringComparison.Ordinal);
-        var end = begin >= 0 ? existing.IndexOf(BlockEnd, begin, StringComparison.Ordinal) : -1;
-        if (begin < 0 || end < 0)
+        // The markers count only as whole lines outside fenced code, so a team's sentence or example
+        // that mentions them is never taken for the block.
+        var lines = existing.Split('\n');
+        var begins = new List<int>();
+        var ends = new List<int>();
+        var fence = (string?)null;
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var line = lines[i].Trim();
+            var fenceMark = line.StartsWith("```", StringComparison.Ordinal) ? "```" : line.StartsWith("~~~", StringComparison.Ordinal) ? "~~~" : null;
+            if (fenceMark is not null)
+            {
+                fence = fence is null ? fenceMark : fence == fenceMark ? null : fence;
+                continue;
+            }
+
+            if (fence is not null)
+            {
+                continue;
+            }
+
+            if (line.StartsWith(BlockBeginPrefix, StringComparison.Ordinal) && line.EndsWith("-->", StringComparison.Ordinal))
+            {
+                begins.Add(i);
+            }
+            else if (line == BlockEnd)
+            {
+                ends.Add(i);
+            }
+        }
+
+        if (begins.Count == 0 && ends.Count == 0)
         {
             // An existing file without the block: the block goes first, the team's content stays below.
             return block + "\n" + existing;
         }
 
-        var after = end + BlockEnd.Length;
-        if (after < existing.Length && existing[after] == '\n')
+        if (begins.Count != 1 || ends.Count != 1 || ends[0] < begins[0])
         {
-            after++;
+            throw new FormatException(
+                $"expected one '{BlockBeginPrefix} … -->' line followed by one '{BlockEnd}' line, found {begins.Count} begin and {ends.Count} end line(s).");
         }
 
-        return existing[..begin] + block + existing[after..];
-    }
-
-    private static AiSyncChange Apply(string fullPath, string path, string? existing, string content, bool checkOnly)
-    {
-        if (existing is not null && string.Equals(existing, content, StringComparison.Ordinal))
-        {
-            return new(path, AiSyncAction.Unchanged);
-        }
-
-        if (!checkOnly)
-        {
-            AiText.Write(fullPath, content);
-        }
-
-        return new(path, existing is null ? AiSyncAction.Created : AiSyncAction.Updated);
+        var before = string.Join('\n', lines[..begins[0]]);
+        var after = string.Join('\n', lines[(ends[0] + 1)..]);
+        return (begins[0] > 0 ? before + "\n" : string.Empty) + block + after;
     }
 
     private static string FillProjectSetup(string content, AiSyncOptions options)
@@ -198,14 +252,16 @@ internal static class AiInstructionSync
     private static string FullPath(string root, string relativePath)
     {
         var rootFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        // A drive root (C:\) keeps its separator after trimming.
+        var rootPrefix = Path.EndsInDirectorySeparator(rootFull) ? rootFull : rootFull + Path.DirectorySeparatorChar;
         var full = Path.GetFullPath(Path.Combine(rootFull, relativePath.Replace('/', Path.DirectorySeparatorChar)));
-        if (!full.StartsWith(rootFull + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        if (!full.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase) || full.Length == rootPrefix.Length)
         {
             throw new InvalidOperationException($"Refusing '{relativePath}': it is outside the solution root {rootFull}.");
         }
 
         var current = rootFull;
-        foreach (var segment in full[(rootFull.Length + 1)..].Split(Path.DirectorySeparatorChar))
+        foreach (var segment in full[rootPrefix.Length..].Split(Path.DirectorySeparatorChar))
         {
             current = Path.Combine(current, segment);
             FileSystemInfo entry = Directory.Exists(current) ? new DirectoryInfo(current) : new FileInfo(current);

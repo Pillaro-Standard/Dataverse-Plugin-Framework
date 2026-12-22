@@ -112,7 +112,9 @@
     <!-- Template DeployPlugins.ps1 -->
     <PropertyGroup>
       <_Ps1Template>$([System.IO.File]::ReadAllText('$(PillaroToolsRoot)Deployment\DeployPlugins.ps1.template'))</_Ps1Template>
-      <_Ps1Content>$(_Ps1Template.Replace('__PILLARO_CLI_DLL__', '$(PillaroCliDll)'))</_Ps1Content>
+      <!-- Escaped for the single-quoted PowerShell string: a ' in the user profile path would break it. -->
+      <_PillaroCliDllPs>$(PillaroCliDll.Replace("'", "''"))</_PillaroCliDllPs>
+      <_Ps1Content>$(_Ps1Template.Replace('__PILLARO_CLI_DLL__', '$(_PillaroCliDllPs)'))</_Ps1Content>
     </PropertyGroup>
     <WriteLinesToFile File="$(PillaroDeploymentDir)DeployPlugins.ps1"
                       Lines="$(_Ps1Content)"
@@ -224,7 +226,8 @@
     <PropertyGroup>
       <_AiBatContent>$([System.IO.File]::ReadAllText('$(PillaroToolsRoot)AiInstructions\SyncAiInstructions.bat.template'))</_AiBatContent>
       <_AiPs1Template>$([System.IO.File]::ReadAllText('$(PillaroToolsRoot)AiInstructions\SyncAiInstructions.ps1.template'))</_AiPs1Template>
-      <_AiPs1Content>$(_AiPs1Template.Replace('__PILLARO_CLI_DLL__', '$(PillaroCliDll)'))</_AiPs1Content>
+      <_AiCliDllPs>$(PillaroCliDll.Replace("'", "''"))</_AiCliDllPs>
+      <_AiPs1Content>$(_AiPs1Template.Replace('__PILLARO_CLI_DLL__', '$(_AiCliDllPs)'))</_AiPs1Content>
     </PropertyGroup>
 
     <WriteLinesToFile File="$(PillaroAiToolsDir)SyncAiInstructions.bat"

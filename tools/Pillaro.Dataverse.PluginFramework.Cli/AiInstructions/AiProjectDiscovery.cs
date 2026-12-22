@@ -32,14 +32,29 @@ internal static class AiProjectDiscovery
 
     private static IEnumerable<string> EnumerateProjects(string directory)
     {
-        foreach (var project in Directory.EnumerateFiles(directory, "*.csproj"))
+        string[] projects;
+        string[] children;
+        try
+        {
+            projects = Directory.GetFiles(directory, "*.csproj");
+            children = Directory.GetDirectories(directory);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+        {
+            // A folder the user cannot read holds no project of this solution.
+            yield break;
+        }
+
+        foreach (var project in projects)
         {
             yield return project;
         }
 
-        foreach (var child in Directory.EnumerateDirectories(directory))
+        foreach (var child in children)
         {
-            if (SkippedDirectories.Contains(Path.GetFileName(child), StringComparer.OrdinalIgnoreCase))
+            // Never into a link: a junction loop or a link out of the solution is not the solution.
+            if (SkippedDirectories.Contains(Path.GetFileName(child), StringComparer.OrdinalIgnoreCase)
+                || new DirectoryInfo(child).Attributes.HasFlag(FileAttributes.ReparsePoint))
             {
                 continue;
             }

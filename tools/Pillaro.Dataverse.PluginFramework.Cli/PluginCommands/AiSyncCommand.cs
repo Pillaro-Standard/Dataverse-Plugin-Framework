@@ -14,9 +14,20 @@ internal static class AiSyncCommand
 
     public static Task<int> RunAsync(string[] args)
     {
+        CommandLineOptions options;
         try
         {
-            var options = CommandLineOptions.Parse(args);
+            options = CommandLineOptions.Parse(args);
+        }
+        catch (ArgumentException ex)
+        {
+            // A malformed command line (for example -check or a bare word) is a usage error.
+            Console.Error.WriteLine(ex.Message);
+            return Task.FromResult(2);
+        }
+
+        try
+        {
             if (options.HasFlag("help"))
             {
                 PrintHelp();

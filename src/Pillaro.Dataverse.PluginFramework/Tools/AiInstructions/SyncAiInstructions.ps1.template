@@ -17,7 +17,12 @@ if (-not (Test-Path $cliDll)) {
 
 $arguments = @('ai-sync')
 if ($Root) {
-    $arguments += @('--root', $Root)
+    # Resolved against the caller's folder, before the script moves to its own.
+    if (-not (Test-Path -LiteralPath $Root -PathType Container)) {
+        Write-Error "Root folder was not found: $Root"
+        exit 2
+    }
+    $arguments += @('--root', (Resolve-Path -LiteralPath $Root).ProviderPath)
 }
 if ($Check) {
     $arguments += '--check'
