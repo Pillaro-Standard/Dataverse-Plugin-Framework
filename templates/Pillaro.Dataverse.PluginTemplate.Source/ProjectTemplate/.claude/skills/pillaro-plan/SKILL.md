@@ -35,6 +35,8 @@ are indexed in [`AGENTS.md`](../../../AGENTS.md).
    step runs on every Create, whatever its filter. A new rejection can also break tests of tasks on other steps: list every
    existing test that sends the same message to the same entity, at any stage, whose data the new rule
    would reject, and put the data change — or the conflict between the requirements — in the plan.
+   Find them by searching the entity's test folder for every attribute the new rule checks — each
+   place a test sets it to `null` or empty, or leaves it out of a Create — not from memory.
 5. **Tell "submitted" from "changed".** A filtering attribute and `EntityWithAtLeastOneAttribute` only
    say the column is in the request; it may carry the same value as before. When the requirement says
    "changes", plan a pre-image with that column on Update, a precondition that compares the two
