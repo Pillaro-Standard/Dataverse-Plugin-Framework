@@ -24,11 +24,18 @@ internal static class AiInstructionLayout
     public const string ManagedRoot = ".pillaro/ai/";
     public const string ManifestPath = ".pillaro/ai/manifest.json";
     public const string ProjectSetupPath = ".pillaro/project-setup.md";
+    private const string InstructionPrefix = "dataverse-plugin-";
 
     // The only places a managed file can be, so the only places a sync may ever remove a file from.
     private static readonly string[] ManagedPrefixes =
     [
         ManagedRoot,
+        ".github/instructions/" + InstructionPrefix,
+        ".claude/skills/dataverse-plugin-plan/",
+        ".claude/skills/dataverse-plugin-build/",
+        ".agents/skills/dataverse-plugin-plan/",
+        ".agents/skills/dataverse-plugin-build/",
+        // The names up to 1.3.0-rc.4, so an upgrade removes what those releases wrote.
         ".github/instructions/pillaro-",
         ".claude/skills/pillaro-",
         ".agents/skills/pillaro-"
@@ -84,7 +91,7 @@ internal static class AiInstructionLayout
         if (sourcePath.StartsWith(instructions, StringComparison.Ordinal))
         {
             // Prefixed, so the team's own instruction files never collide with the managed ones.
-            return [new(instructions + "pillaro-" + FileName(sourcePath), AiTargetKind.Managed)];
+            return [new(instructions + InstructionPrefix + FileName(sourcePath), AiTargetKind.Managed)];
         }
 
         if (sourcePath.StartsWith(skills, StringComparison.Ordinal))

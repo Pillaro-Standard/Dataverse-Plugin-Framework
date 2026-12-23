@@ -91,9 +91,9 @@ validates, that includes checking the rule and rejecting.
 - Entity names: `Logic.Contact.EntityLogicalName`. Attribute names: `Logic.Contact.Fields.FirstName`.
   String literals only in the shipped template example. `nameof(...)` as an attribute name is always
   wrong (PF-DATA-008/009).
-- A missing early-bound type or attribute: stop and tell the developer which entity to add to
-  `EarlyBoundSettings.json` and regenerate. Never edit `EarlyBound/`, never write late-bound code to
-  get around it (PF-DATA-005–007).
+- A missing early-bound type or attribute is generated before you write code: add the entity to
+  `EarlyBoundSettings.json` and run the command in [`verify.md`](../../docs/ai/verify.md). Never edit
+  `EarlyBound/`, never write late-bound code to get around it (PF-DATA-005–007).
 
 ## Errors and logging
 

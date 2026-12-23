@@ -62,7 +62,8 @@ Example:
   "defaultProfile": "debug",
   "profiles": {
     "debug": {
-      "pluginAssemblyPath": "bin/Debug/MySolution.Plugins.dll"
+      "pluginAssemblyPath": "bin/Debug/MySolution.Plugins.dll",
+      "expectedEnvironmentUrl": "https://your-dev-org.crm4.dynamics.com/"
     },
     "release": {
       "pluginAssemblyPath": "bin/Release/MySolution.Plugins.dll"
@@ -74,7 +75,7 @@ Example:
 }
 ```
 
-Required values:
+Values:
 
 | Field | Description |
 |---|---|
@@ -82,8 +83,20 @@ Required values:
 | `dataverse.connectionStringEnvironmentVariable` | Name of the environment variable containing the Dataverse connection string. |
 | `defaultProfile` | Profile used by direct CLI runs when `--profile` is omitted. The generated wrapper scripts default to the `debug` profile unless a profile is passed. |
 | `profiles.<name>.pluginAssemblyPath` | Path to the built plugin DLL for the selected profile. |
+| `profiles.<name>.expectedEnvironmentUrl` | Optional. The only environment the profile may deploy to, e.g. `https://contoso-dev.crm4.dynamics.com/`. `deploy` compares it with the connection and refuses any other environment before it writes anything. |
 
 Use `debug` for local development, `release` for local release-build verification, and `ci` for Azure DevOps. Set each `pluginAssemblyPath` to the DLL path produced by your project. Classic .NET Framework plugin projects commonly use `bin/Debug/<assembly>.dll`; SDK-style projects may include a target framework folder such as `bin/Debug/net462/<assembly>.dll`.
+
+### Name the environment a profile may deploy to
+
+The connection string comes from an environment variable, so a wrong value would deploy to the wrong
+place. Set `expectedEnvironmentUrl` on the profile you use for development and `deploy` stops when the
+connection points anywhere else. The URL is not a secret; commit it. Leave it empty on a profile that a
+pipeline uses for several environments.
+
+The setting is also the permission for AI agents: they call `deploy` with
+`--require-expected-environment`, which refuses to run when the profile names no environment. Without
+the URL an agent does not deploy at all.
 
 ---
 
@@ -193,7 +206,7 @@ Deployment is authoritative for step state: a step present in the registration m
 
 The deployment output colors status labels for quick scanning: `CREATE` is green, `UPDATE` is yellow, `CHANGE` and `WARN` are orange, `DELETE` and `ERROR` are red, `TYPE-ONLY` is cyan, and `OK` is dimmed. Set the standard `NO_COLOR` environment variable to disable colored output.
 
-The generated wrappers are the recommended entry point. Direct CLI usage is `pillaro-dv deploy [options]` and is configured by `PillaroSettings.json`; supported options are `--settings`, `--profile`, `--just-assembly`, and `-h`/`--help`. The solution unique name comes from `solution`, the plugin assembly path comes from `profiles.<profile>.pluginAssemblyPath`, and the Dataverse connection string variable comes from `dataverse.connectionStringEnvironmentVariable`.
+The generated wrappers are the recommended entry point. Direct CLI usage is `pillaro-dv deploy [options]` and is configured by `PillaroSettings.json`; supported options are `--settings`, `--profile`, `--just-assembly`, `--require-expected-environment`, and `-h`/`--help`. The solution unique name comes from `solution`, the plugin assembly path comes from `profiles.<profile>.pluginAssemblyPath`, and the Dataverse connection string variable comes from `dataverse.connectionStringEnvironmentVariable`.
 
 ---
 
@@ -224,6 +237,7 @@ The `ci` profile should point to the plugin DLL produced by the pipeline build.
 | `PillaroSettings.json` is missing | Rebuild the plugin project and include the generated file. |
 | Assembly not found | Check `pluginAssemblyPath` for the selected profile and rebuild the plugin project. |
 | Connection string not found | Check that the environment variable name matches `dataverse.connectionStringEnvironmentVariable`. |
+| *may deploy only to …* | The connection string points at another environment than `expectedEnvironmentUrl` of the profile. Check the variable, then the profile. |
 | Visual Studio cannot see the variable | Restart Visual Studio after setting a user-level environment variable. |
 
 ## ➡️ Related documents

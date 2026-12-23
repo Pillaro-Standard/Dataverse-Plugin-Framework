@@ -1,8 +1,8 @@
 {
-  "name": "pillaro-dataverse",
+  "name": "dataverse-plugin-framework",
   "version": "1.0.0",
   "icon": ".claude-plugin/icon.png",
-  "description": "Build Dataverse / Dynamics 365 plugins with the Pillaro Dataverse Plugin Framework: from a consultant's requirements to a reviewed plan, tests first, then the implementation and its registration.",
+  "description": "Build Dataverse / Dynamics 365 plugins with the Pillaro Dataverse Plugin Framework: from a consultant's requirements to a plan you approve, then tests, implementation and deployment to your dev environment.",
   "author": {
     "name": "Pillaro"
   },

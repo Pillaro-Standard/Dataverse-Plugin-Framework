@@ -45,9 +45,12 @@ internal static class PluginDeployCommand
             var connectionStringEnvironmentVariableName = PillaroSettingsLoader.ResolveConnectionStringEnvironmentVariable(settings);
             var connectionString = Environment.GetEnvironmentVariable(connectionStringEnvironmentVariableName);
             var justAssembly = options.HasFlag("just-assembly");
+            var expectedEnvironmentUrl = PillaroSettingsLoader.ResolveActiveProfile(options, settings).ExpectedEnvironmentUrl;
 
-            var preflightErrors = ValidatePreflight(activeProfileName, solutionName, configuredAssemblyPath, assemblyPath, connectionStringEnvironmentVariableName, connectionString);
-            if (preflightErrors.Count > 0)
+            var preflightErrors = ValidatePreflight(activeProfileName, solutionName, configuredAssemblyPath, assemblyPath, connectionStringEnvironmentVariableName, connectionString)
+                .Concat(DeploymentEnvironmentGuard.CheckConfiguration(activeProfileName, expectedEnvironmentUrl, options.HasFlag("require-expected-environment"), connectionString))
+                .ToArray();
+            if (preflightErrors.Length > 0)
             {
                 Console.Error.WriteLine("Prerequisites failed:");
                 foreach (var error in preflightErrors)
@@ -111,6 +114,9 @@ internal static class PluginDeployCommand
             }
 
             var service = DataverseSdkConnectionFactory.Create(connectionOptions);
+            DeploymentEnvironmentGuard.CheckConnected(activeProfileName, expectedEnvironmentUrl, service.ConnectedOrgUriActual);
+            Console.WriteLine();
+            Console.WriteLine($"{ConsoleStatusFormatter.Label("OK")} Environment: {service.ConnectedOrgUriActual?.Host}{(string.IsNullOrWhiteSpace(expectedEnvironmentUrl) ? " (not checked: the profile has no expectedEnvironmentUrl)" : string.Empty)}");
             var assemblyDeployment = await DataversePluginAssemblyDeployer.DeployAsync(service, assemblyPath!, manifest, solutionName!);
 
             if (justAssembly)
@@ -205,6 +211,7 @@ internal static class PluginDeployCommand
             "settings",
             "profile",
             "just-assembly",
+            "require-expected-environment",
             "help",
         };
 
@@ -226,11 +233,14 @@ internal static class PluginDeployCommand
         Console.WriteLine("  --settings <path>     Path to PillaroSettings.json. Defaults to PillaroSettings.json discovered from the current directory or parent directories.");
         Console.WriteLine("  --profile <name>      Deployment profile from PillaroSettings.json. Defaults to defaultProfile.");
         Console.WriteLine("  --just-assembly       Deploy only the plugin assembly and skip step/image synchronization.");
+        Console.WriteLine("  --require-expected-environment");
+        Console.WriteLine("                        Refuse to deploy when the profile has no expectedEnvironmentUrl. AI agents always pass it.");
         Console.WriteLine("  -h, --help            Show help.");
         Console.WriteLine();
         Console.WriteLine("Configuration:");
         Console.WriteLine("  solution is read from PillaroSettings.json.");
         Console.WriteLine("  plugin assembly path is read from profiles.<profile>.pluginAssemblyPath.");
         Console.WriteLine("  Dataverse connection string is read from dataverse.connectionStringEnvironmentVariable.");
+        Console.WriteLine("  profiles.<profile>.expectedEnvironmentUrl is optional. When set, deploy refuses any other environment before it writes anything.");
     }
 }

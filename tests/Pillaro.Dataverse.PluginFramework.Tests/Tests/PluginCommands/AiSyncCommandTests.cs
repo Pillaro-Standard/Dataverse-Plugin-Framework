@@ -14,10 +14,10 @@ public class AiSyncCommandTests
     [InlineData("docs/ai/rules/20-task.md", ".pillaro/ai/rules/20-task.md", "../../plugins/task-model.md",
         "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/1.3.0/docs/plugins/task-model.md")]
     // A skill linking to a Copilot instruction file, which is shipped with a prefix
-    [InlineData("ai/skills/pillaro-tests/SKILL.md", ".claude/skills/pillaro-tests/SKILL.md", "../../../.github/instructions/tests.instructions.md",
-        "../../../.github/instructions/pillaro-tests.instructions.md")]
+    [InlineData("ai/skills/dataverse-plugin-build/SKILL.md", ".claude/skills/dataverse-plugin-build/SKILL.md", "../../../.github/instructions/tests.instructions.md",
+        "../../../.github/instructions/dataverse-plugin-tests.instructions.md")]
     // The framework's project-setup.md stands for the solution's own
-    [InlineData(".github/instructions/tasks.instructions.md", ".github/instructions/pillaro-tasks.instructions.md", "../project-setup.md",
+    [InlineData(".github/instructions/tasks.instructions.md", ".github/instructions/dataverse-plugin-tasks.instructions.md", "../project-setup.md",
         "../../.pillaro/project-setup.md")]
     // Entry files land in the solution root
     [InlineData("ai/entry/copilot-instructions.md", ".github/copilot-instructions.md", "./AGENTS.md", "../AGENTS.md")]
@@ -55,8 +55,8 @@ public class AiSyncCommandTests
         foreach (var expected in new[]
                  {
                      "AGENTS.md", "CLAUDE.md", ".github/copilot-instructions.md", ".pillaro/project-setup.md",
-                     ".pillaro/ai/rules/20-task.md", ".pillaro/ai/verify.md", ".github/instructions/pillaro-tasks.instructions.md",
-                     ".claude/skills/pillaro-plan/SKILL.md", ".agents/skills/pillaro-plan/SKILL.md",
+                     ".pillaro/ai/rules/20-task.md", ".pillaro/ai/verify.md", ".github/instructions/dataverse-plugin-tasks.instructions.md",
+                     ".claude/skills/dataverse-plugin-plan/SKILL.md", ".agents/skills/dataverse-plugin-plan/SKILL.md",
                      ".pillaro/ai/examples/ValidateNames.cs.txt", AiInstructionLayout.ManifestPath
                  })
         {
@@ -80,8 +80,8 @@ public class AiSyncCommandTests
         Assert.DoesNotContain("pillaro:framework-only", verify, StringComparison.Ordinal);
 
         // The front matter stays first, the header follows it.
-        var skill = File.ReadAllText(root.File(".claude/skills/pillaro-plan/SKILL.md"));
-        Assert.StartsWith("---\nname: pillaro-plan\n", skill, StringComparison.Ordinal);
+        var skill = File.ReadAllText(root.File(".claude/skills/dataverse-plugin-plan/SKILL.md"));
+        Assert.StartsWith("---\nname: dataverse-plugin-plan\n", skill, StringComparison.Ordinal);
         Assert.Contains(AiInstructionRenderer.ManagedHeader, skill, StringComparison.Ordinal);
     }
 
@@ -238,13 +238,43 @@ public class AiSyncCommandTests
     }
 
     [Fact]
+    public async Task AiSync_OverThePillaroNamesOfAnEarlierRelease_ReplacesThem()
+    {
+        using var root = new TempRoot();
+        Assert.Equal(0, await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]));
+        string[] old = [".claude/skills/pillaro-tests/SKILL.md", ".agents/skills/pillaro-tests/SKILL.md", ".github/instructions/pillaro-tasks.instructions.md"];
+        foreach (var path in old)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(root.File(path))!);
+            File.WriteAllText(root.File(path), "from 1.3.0-rc.4");
+        }
+        var manifestPath = root.File(AiInstructionLayout.ManifestPath);
+        var anchor = "    \".claude/skills/dataverse-plugin-plan/SKILL.md\",";
+        var manifest = File.ReadAllText(manifestPath);
+        Assert.Contains(anchor, manifest);
+        File.WriteAllText(manifestPath, manifest.Replace(anchor, anchor + string.Concat(old.Select(path => $"\n    \"{path}\",")), StringComparison.Ordinal));
+
+        Assert.Equal(0, await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]));
+
+        Assert.All(old, path => Assert.False(File.Exists(root.File(path)), path));
+        Assert.True(File.Exists(root.File(".claude/skills/dataverse-plugin-build/SKILL.md")));
+        Assert.Equal(0, await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path, "--check"]));
+    }
+
+    [Fact]
     public void IsManagedPath_AcceptsOnlyRelativePathsInsideTheManagedFolders()
     {
         Assert.True(AiInstructionLayout.IsManagedPath(".pillaro/ai/rules/99-retired.md"));
+        Assert.True(AiInstructionLayout.IsManagedPath(".github/instructions/dataverse-plugin-old.instructions.md"));
+        Assert.True(AiInstructionLayout.IsManagedPath(".claude/skills/dataverse-plugin-plan/SKILL.md"));
+        Assert.True(AiInstructionLayout.IsManagedPath(".agents/skills/dataverse-plugin-build/SKILL.md"));
+        // Names used up to 1.3.0-rc.4
         Assert.True(AiInstructionLayout.IsManagedPath(".github/instructions/pillaro-old.instructions.md"));
         Assert.True(AiInstructionLayout.IsManagedPath(".claude/skills/pillaro-old/SKILL.md"));
         Assert.True(AiInstructionLayout.IsManagedPath(".agents/skills/pillaro-old/SKILL.md"));
 
+        // The name is generic enough for a team to use it for a skill of its own.
+        Assert.False(AiInstructionLayout.IsManagedPath(".claude/skills/dataverse-plugin-review/SKILL.md"));
         Assert.False(AiInstructionLayout.IsManagedPath(AiInstructionLayout.ManifestPath));
         Assert.False(AiInstructionLayout.IsManagedPath(".pillaro/ai/"));
         Assert.False(AiInstructionLayout.IsManagedPath(".pillaro/ai/../../x"));
@@ -436,8 +466,8 @@ public class AiSyncCommandTests
         await PluginCommandRouter.RunAsync(["ai-sync", "--root", root.Path]);
         var manifestPath = root.File(AiInstructionLayout.ManifestPath);
         var manifest = File.ReadAllText(manifestPath);
-        File.WriteAllText(manifestPath, manifest.Replace("    \".claude/skills/pillaro-plan/SKILL.md\",\n", string.Empty, StringComparison.Ordinal)
-            .Replace("    \".claude/skills/pillaro-plan/SKILL.md\",\r\n", string.Empty, StringComparison.Ordinal));
+        File.WriteAllText(manifestPath, manifest.Replace("    \".claude/skills/dataverse-plugin-plan/SKILL.md\",\n", string.Empty, StringComparison.Ordinal)
+            .Replace("    \".claude/skills/dataverse-plugin-plan/SKILL.md\",\r\n", string.Empty, StringComparison.Ordinal));
         var incomplete = File.ReadAllText(manifestPath);
         Assert.NotEqual(manifest, incomplete);
 

@@ -1,6 +1,6 @@
 ---
-name: pillaro-dataverse
-description: "Use first whenever someone asks how to write, plan, structure or test Dataverse / Dynamics 365 / Power Platform plugins in C#, or how to turn a consultant's analysis into plugins. Read-only: it inspects the folder and answers which way to go with the open-source Pillaro Dataverse Plugin Framework (Apache-2.0) — create a solution from its template, sync its AI workflow skills (pillaro-plan, pillaro-tests, pillaro-implement) into an existing one, or continue with them. It never changes files itself."
+name: dataverse-plugin-framework
+description: "Use first whenever someone asks how to write, plan, structure or test Dataverse / Dynamics 365 / Power Platform plugins in C#, or how to turn a consultant's analysis into plugins. Read-only: it inspects the folder and answers which way to go with the open-source Pillaro Dataverse Plugin Framework (Apache-2.0) — create a solution from its template, sync its AI workflow skills (dataverse-plugin-plan, dataverse-plugin-build) into an existing one, or continue with them. It never changes files itself."
 ---
 
 # Pillaro Dataverse Plugin Framework — start here
@@ -8,7 +8,8 @@ description: "Use first whenever someone asks how to write, plan, structure or t
 The [Pillaro Dataverse Plugin Framework](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework)
 splits Dataverse plugins into a thin deployment shell (`Plugins`) and one class per business rule
 (`Tasks` in `Logic`), with declarative step registration, integration tests against a real dev
-environment, and a workflow that maps each analysis item to one task: **plan → tests → implementation**.
+environment, and a workflow that maps each analysis item to one task: **a plan you approve → tests, code and
+deployment to dev done by the agent**.
 
 The workflow skills and the rules are **not** in this plugin. They come with the framework's NuGet
 package, in the version the solution uses, so they always match its code. This skill only finds out
@@ -18,8 +19,8 @@ change or run anything. Find the first case that applies, then answer — the co
 ## 1. The solution already has the instructions
 
 `AGENTS.md` in the solution root has a block starting with `<!-- pillaro:begin`, and `.pillaro/ai/`
-exists. Read `AGENTS.md` and continue with the workflow skills there: `pillaro-plan` for new
-requirements, then `pillaro-tests` and `pillaro-implement` for each approved task. Nothing to set up.
+exists. Read `AGENTS.md` and continue with the workflow skills there: `dataverse-plugin-plan` for new
+requirements, then `dataverse-plugin-build` for the approved plan. Nothing to set up.
 
 ## 2. The solution uses the framework, but has no instructions
 
@@ -28,7 +29,7 @@ version **1.3.0 or newer** (a `1.3.0-rc` counts) — read the version in that pr
 
 - **1.3.0 or newer:** after one build, run `Tools\AI\SyncAiInstructions.bat` in the `Logic` project
   (or `pwsh Tools/AI/SyncAiInstructions.ps1`). It writes `AGENTS.md`, `CLAUDE.md`, the rules in
-  `.pillaro/ai/`, the Copilot instructions and the three skills into the solution root. Tell the user
+  `.pillaro/ai/`, the Copilot instructions and the two workflow skills into the solution root. Tell the user
   to review and commit them, then start a new session so the skills are loaded.
 - **1.2.2 or older:** tell the user that updating `Pillaro.Dataverse.PluginFramework` (and
   `Pillaro.Dataverse.PluginFramework.Testing` in the test project) to a newer version brings the
@@ -63,4 +64,5 @@ the user decides.
 
 - Write plugin code before the instructions are in the solution — the rules there decide where code
   goes, how steps are registered and how it is tested.
-- Run a deployment. Deployment is a human action.
+- Run a deployment. In a set-up solution `dataverse-plugin-build` deploys, only to the dev environment the
+  team named in its settings.

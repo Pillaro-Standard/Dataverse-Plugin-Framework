@@ -17,7 +17,7 @@ What it writes:
 | Path | Owner |
 |---|---|
 | `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` | yours — only the block between `pillaro:begin` and `pillaro:end` is replaced |
-| `.pillaro/ai/`, `.github/instructions/pillaro-*`, `.claude/skills/pillaro-*`, `.agents/skills/pillaro-*` | the package — overwritten on every sync, do not edit |
+| `.pillaro/ai/`, `.github/instructions/dataverse-plugin-*`, `dataverse-plugin-plan` and `dataverse-plugin-build` in `.claude/skills/` and `.agents/skills/` | the package — overwritten on every sync, do not edit |
 | `.pillaro/project-setup.md` | yours — created once with the paths of your projects |
 
 Commit all of them, so everyone on the team — and every agent — works by the same instructions.

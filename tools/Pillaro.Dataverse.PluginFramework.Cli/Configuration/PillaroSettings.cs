@@ -21,4 +21,10 @@ internal sealed class PillaroDataverseSettings
 internal sealed class PillaroSettingsProfile
 {
     public string PluginAssemblyPath { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The only environment this profile may deploy to, for example https://contoso-dev.crm4.dynamics.com/.
+    /// Not a secret, so it is committed. Empty means deploy does not check the target.
+    /// </summary>
+    public string ExpectedEnvironmentUrl { get; set; } = string.Empty;
 }

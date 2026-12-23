@@ -250,8 +250,8 @@ function Test-DotNetTemplatePackage {
             'content\Pillaro.Dataverse.PluginTemplate\.github\copilot-instructions.md',
             'content\Pillaro.Dataverse.PluginTemplate\.pillaro\project-setup.md',
             'content\Pillaro.Dataverse.PluginTemplate\.pillaro\ai\manifest.json',
-            'content\Pillaro.Dataverse.PluginTemplate\.claude\skills\pillaro-plan\SKILL.md',
-            'content\Pillaro.Dataverse.PluginTemplate\.agents\skills\pillaro-plan\SKILL.md'
+            'content\Pillaro.Dataverse.PluginTemplate\.claude\skills\dataverse-plugin-plan\SKILL.md',
+            'content\Pillaro.Dataverse.PluginTemplate\.agents\skills\dataverse-plugin-plan\SKILL.md'
         )
 
         $missing = $requiredEntries | Where-Object { -not $entries.ContainsKey($_) }

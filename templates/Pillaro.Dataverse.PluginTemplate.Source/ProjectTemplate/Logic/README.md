@@ -253,8 +253,10 @@ It is copied into the `Plugins` project before `PostBuildEvent` runs, so the pos
 
 The framework ships instructions that let an AI coding agent work by its rules: `AGENTS.md`,
 `CLAUDE.md` and `.github/copilot-instructions.md` in the solution root, rules in `.pillaro/ai/`, and
-three skills for the workflow requirement → plan → tests → implementation (`/pillaro-plan`,
-`/pillaro-tests`, `/pillaro-implement`).
+two skills: `/dataverse-plugin-plan` turns requirements into a plan you approve, and
+`/dataverse-plugin-build` writes the tests and the code, deploys to your dev environment and runs the
+tests. For the deployment, set your dev environment's URL once: `expectedEnvironmentUrl` in
+`Plugins/PillaroSettings.json` and `ExpectedEnvironmentUrl` in `Tests/appsettings.json`.
 
 A solution created with `dotnet new` has them from the start. A solution created from the Visual
 Studio template gets them by running, once after the first build:

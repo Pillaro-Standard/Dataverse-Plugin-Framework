@@ -89,6 +89,7 @@ The supported direct CLI options are only:
 | `--settings <path>` | Path to `PillaroSettings.json`. |
 | `--profile <name>` | Deployment profile from `PillaroSettings.json`. |
 | `--just-assembly` | Deploy only the plugin assembly and skip step/image synchronization. |
+| `--require-expected-environment` | Refuse to deploy when the profile has no `expectedEnvironmentUrl`. AI agents always pass it. |
 | `-h`, `--help` | Show help. |
 
 The solution unique name and plugin assembly path are not CLI arguments.
@@ -113,7 +114,8 @@ Example:
   "defaultProfile": "debug",
   "profiles": {
     "debug": {
-      "pluginAssemblyPath": "bin/Debug/MySolution.Plugins.dll"
+      "pluginAssemblyPath": "bin/Debug/MySolution.Plugins.dll",
+      "expectedEnvironmentUrl": "https://your-dev-org.crm4.dynamics.com/"
     },
     "release": {
       "pluginAssemblyPath": "bin/Release/MySolution.Plugins.dll"
@@ -133,6 +135,7 @@ Example:
 | `dataverse.connectionStringEnvironmentVariable` | Name of the environment variable containing the Dataverse connection string. Default is `DV_CONN`. |
 | `defaultProfile` | Profile used when no profile is passed explicitly. |
 | `profiles.<name>.pluginAssemblyPath` | Path to the built plugin DLL for the selected profile. |
+| `profiles.<name>.expectedEnvironmentUrl` | Optional. The only environment the profile may deploy to, e.g. `https://contoso-dev.crm4.dynamics.com/`. `deploy` compares it with the connection and refuses any other environment before it writes anything. |
 
 Set `pluginAssemblyPath` to the final deployable plugin assembly.
 
@@ -241,6 +244,7 @@ Do not hardcode local `.nuget` package paths into project documentation or scrip
 | `PillaroSettings.json` is missing | Rebuild the plugin project. The file is created only if it does not already exist. |
 | CLI not found | Restore NuGet packages and rebuild the plugin project so the wrapper scripts are regenerated. |
 | Assembly not found | Check `profiles.<name>.pluginAssemblyPath` for the selected profile. |
+| *may deploy only to …* | The connection string points at another environment than `expectedEnvironmentUrl` of the profile. |
 | Connection string not found | Check that the environment variable name matches `dataverse.connectionStringEnvironmentVariable`. |
 | Visual Studio cannot see the variable | Restart Visual Studio after setting a user-level environment variable. |
 | Solution not found | Check that `solution` contains an existing Dataverse solution unique name. |

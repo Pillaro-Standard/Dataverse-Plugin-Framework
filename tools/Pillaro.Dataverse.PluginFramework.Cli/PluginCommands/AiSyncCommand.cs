@@ -131,8 +131,8 @@ internal static class AiSyncCommand
         Console.WriteLine();
         Console.WriteLine("Writes the AI instructions for Claude Code, GitHub Copilot and Codex into the solution:");
         Console.WriteLine("  AGENTS.md, CLAUDE.md, .github/copilot-instructions.md   only the marked block is replaced");
-        Console.WriteLine("  .pillaro/ai/, .github/instructions/pillaro-*,");
-        Console.WriteLine("  .claude/skills/pillaro-*, .agents/skills/pillaro-*        managed, overwritten");
+        Console.WriteLine("  .pillaro/ai/, .github/instructions/dataverse-plugin-*,");
+        Console.WriteLine("  dataverse-plugin-* in .claude/skills/ and .agents/skills/ managed, overwritten");
         Console.WriteLine("  .pillaro/project-setup.md                                  created once, then yours");
         Console.WriteLine();
         Console.WriteLine("Options:");

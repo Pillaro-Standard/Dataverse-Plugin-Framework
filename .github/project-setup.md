@@ -20,7 +20,7 @@ reference files; everything else follows from them.
 | `FeaturesPath` | `{LogicProject}/Features/<FeatureName>` |
 | `EarlyBoundEntityFile` | `{LogicProject}/EarlyBound/Entities/<entity>.cs` — one file per entity, e.g. `contact.cs` |
 | `EarlyBoundSettingsFile` | `{LogicProject}/Tools/EarlyBound/EarlyBoundSettings.json` — generated entities are listed under `entityNamesFilter` |
-| `EarlyBoundGenerator` | `{LogicProject}/Tools/EarlyBound/GenerateEarlyBound.bat` — run by the developer |
+| `EarlyBoundGenerator` | `{LogicProject}/Tools/EarlyBound/GenerateEarlyBound.bat` — for the developer; an agent runs the command in `verify.md`, which names the environment |
 | `TestsPath` | `{TestsProject}/Tests/<Entity>` |
 | `TestRepositoriesPath` | `{TestsProject}/Data/Repositories` |
 

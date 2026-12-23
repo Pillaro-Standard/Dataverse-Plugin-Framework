@@ -12,7 +12,7 @@
 | PF-TEST-004 | Every test class has `[Trait("Owner", …)]` and `[Trait("Category", nameof(SomeTask))]`. `Owner` is the initials of the developer responsible for the task — ask if you do not know them; never copy a value from an example. | [testing.md](../../tests/testing.md) |
 | PF-TEST-005 | Cover the happy path. For each defined business rejection, test the fault and the required message. For tasks with no rejection, cover a relevant skip or no-change case and assert that no unintended write occurred — on the record the task would have written (the related account, not an unrelated one). Never invent a rejection the requirement does not define. | [getting-started.md](../../plugins/getting-started.md) |
 | PF-TEST-006 | Test code has zero warnings, same as production code. | [testing.md](../../tests/testing.md) |
-| PF-TEST-007 | NEVER run integration tests against an environment without explicit instruction to do so. | — |
+| PF-TEST-007 | NEVER run integration tests against an environment without explicit instruction to do so. Running `dataverse-plugin-build` on an approved plan is that instruction, for the expected dev environment only. | — |
 | PF-TEST-008 | A business rejection reaches the test as `FaultException<OrganizationServiceFault>` — never `InvalidPluginExecutionException` or `DataverseValidationException`. Assert the type **and** `ex.Detail.Message`. | live-verified |
 | PF-TEST-009 | After Act, re-read the record from Dataverse by Id and assert on that. Never assert on the object you sent. | observed in large production solutions |
 | PF-TEST-010 | Asynchronous steps: `await TestDataService.WaitOnAsyncProcess(id)`, then assert `GetAsyncProcessResults(id)` succeeded. NEVER `Thread.Sleep` / `Task.Delay`. A no-change test on an asynchronous step also waits: if the step still fires, wait for it before asserting; if the filter must keep it from firing, assert that `GetAsyncProcessResults(id)` has no job for the record. Never assert right after the request. | framework API |
@@ -32,7 +32,7 @@ These apply whenever you have been given a connection to a real Dataverse enviro
 | PF-ENV-002 | Read the connection string from user-secrets or an environment variable. NEVER write it into a repo file, a log, or your own output. |
 | PF-ENV-003 | Create data ONLY through `TestDataService.CreateTestEntity(...)`, so cleanup works (PF-TEST-002). |
 | PF-ENV-004 | NEVER delete or modify records you did not create in the current run. |
-| PF-ENV-005 | NEVER run deployment or register an assembly yourself (PF-PROC-005) — you test against what is already deployed. |
+| PF-ENV-005 | Deploy only as PF-PROC-005 allows: the expected dev environment, `--require-expected-environment`. If you may not deploy there, you test against what is already deployed — say so in the report. |
 | PF-ENV-006 | Before running integration tests, verify the connected environment against `ExpectedEnvironmentUrl`; stop on mismatch. `TestFixture` does this only when the setting is present **and** the test project's `Pillaro.Dataverse.PluginFramework.Testing` is new enough to read it (1.3.0 — it is a separate package from the framework). If either is unverified, stop after the offline build and report what is missing. Never bypass or remove the check. |
 | PF-ENV-007 | A failing integration test is fixed by fixing the task, or escalated to a human. NEVER "fixed" by editing the test to pass. |
 

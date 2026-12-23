@@ -14,17 +14,19 @@ No task justifies breaking these.
 1. **PF-ARCH-001/002** — business logic lives in the `Logic` project (tasks and features). Plugin
    classes only register tasks; the `Plugins` project is the deployment shell.
 2. **PF-DATA-005/006/007** — never write or edit files under `EarlyBound/`; `pac modelbuilder`
-   generates them. A missing type or attribute means stop and tell the developer what to generate —
-   never a hand-written partial class, never a late-bound workaround.
-3. **PF-REG-002/003** — never invent a step or image GUID, and never copy one from documentation or
-   another solution. Ask the developer for a new one.
+   generates them. A missing type or attribute is generated against the dev environment after the plan
+   is approved — never a hand-written partial class, never a late-bound workaround.
+3. **PF-REG-002/003** — a new step or image ID is the output of `New-Guid`. Never write one yourself,
+   and never copy one from documentation or another solution.
 4. **PF-ERR-001** — an expected business rejection is `DataverseValidationException` (or
    `ThrowWithWarning(...)`): the task ends `Success` with `Info` in the log. Never
    `InvalidPluginExecutionException` or `ThrowWithError(...)`, which end as `Error` in monitoring.
-5. **PF-PROC-004/005** — never commit a connection string, a secret or `key.snk` content. Never run
-   `deploy`; deployment is done by a person, through the team's pipeline.
-6. **PF-ENV-\*** — integration tests run only when you are told to, and only against a dedicated dev
-   environment — never test, UAT or production.
+5. **PF-PROC-004/005** — never commit a connection string, a secret or `key.snk` content. Deploy
+   only to the dev environment the team named in `expectedEnvironmentUrl`, and only with
+   `--require-expected-environment`. Never to test, UAT or production: the team's pipeline does that.
+6. **PF-ENV-\*** — integration tests run only when you are told to (running `dataverse-plugin-build` on
+   an approved plan is that), and only against a dedicated dev environment — never test, UAT or
+   production.
 7. **PF-TEST-001** — tests run against real Dataverse. Never mock `IOrganizationService` or
    Dataverse behavior.
 
@@ -43,22 +45,20 @@ No task justifies breaking these.
 | [`80-build-quality.md`](../../docs/ai/rules/80-build-quality.md) | Zero-warning build, forbidden patterns |
 | [`90-process-security.md`](../../docs/ai/rules/90-process-security.md) | Secrets, deployment, changelog |
 
-## Workflow: requirement → plan → tests → implementation
+## Workflow: requirement → plan → working plugin on dev
 
 One requirement maps to one task file. A consultant who does not write C# can drive this; the full
 method, the intake format and worked examples are in
-[`analysis-workflow.md`](../../docs/ai/analysis-workflow.md). Each step ends with a result a person
-reviews before the next one starts:
+[`analysis-workflow.md`](../../docs/ai/analysis-workflow.md). The person approves the plan; everything
+after that runs without stopping between tasks:
 
 | Step | Skill | Result |
 |---|---|---|
-| 1 | `pillaro-plan` | plan: plugins, tasks, steps, tests — no code |
-| 2 | `pillaro-tests` | integration tests for one approved task, failing without it |
-| 3 | `pillaro-implement` | the task and its registration, clean build and validation |
+| 1 | `dataverse-plugin-plan` | plan: plugins, tasks, steps, tests, open questions — no code |
+| 2 | `dataverse-plugin-build` | for every approved task: tests first, the task and its registration, a clean build, deployment to dev, passing tests — together with the tests of every task sharing its step |
 
-Then a person deploys, and the task's tests pass — together with the tests of every task sharing
-its step. In Claude Code and GitHub Copilot the skills run as `/pillaro-plan` etc.; in Codex as
-`$pillaro-plan`. Every tool also picks them up from a plain request such as "plan these
+In Claude Code and GitHub Copilot the skills run as `/dataverse-plugin-plan` etc.; in Codex as
+`$dataverse-plugin-plan`. Every tool also picks them up from a plain request such as "plan these
 requirements".
 
 ## Fast loop — run it yourself after every change
@@ -90,6 +90,7 @@ packages and a partial upgrade leaves them different:
 |---|---|
 | Update queue `TaskContext.AddEntityToUpdate(...)` (PF-DATA-010), `WithBothImage(...)`, `ServiceUser` | 1.2.0 — on older versions the queue is never written; update the target directly instead |
 | CLI `manifest` / `validate`; early-bound namespace default without `.EarlyBound`; these AI instructions | 1.3.0, release candidates included |
+| `deploy --require-expected-environment` (PF-PROC-005) | 1.3.0, from `1.3.0-rc.5`. An older CLI refuses the option with exit code 2: do not deploy, report it |
 | `ExpectedEnvironmentUrl` check in the test fixture (PF-ENV-006) | `Pillaro.Dataverse.PluginFramework.Testing` in the **test project** — a separate package from the framework — 1.3.0, release candidates included. With an older one the setting is ignored: no integration tests, only the offline build |
 
 A project created from the Visual Studio template 1.0.3 or older has a doubled `Logic` in its
@@ -107,3 +108,5 @@ Only with a connection to a **dedicated dev environment**:
   above) and that the test settings set `ExpectedEnvironmentUrl`; the fixture then refuses any other
   environment. Never bypass that check.
 - A failing test is fixed by fixing the task, or reported to a person — never by editing the test.
+- Deploying there: `PF-PROC-005` in [`90-process-security.md`](../../docs/ai/rules/90-process-security.md),
+  exact command in [`verify.md`](../../docs/ai/verify.md). The connection string is never printed.

@@ -13,7 +13,7 @@ consuming solutions; the rules themselves are shared with this repository.
 | `ai/skills/<skill>/SKILL.md` | `.claude/skills/<skill>/` and `.agents/skills/<skill>/` | managed |
 | `ai/project-setup.md` | `.pillaro/project-setup.md`, filled with the solution's project paths | created once, then the team's |
 | `docs/ai/rules/*.md`, `docs/ai/analysis-workflow.md`, `docs/ai/verify.md` | `.pillaro/ai/` | managed |
-| `.github/instructions/*.instructions.md` | `.github/instructions/pillaro-*.instructions.md` | managed |
+| `.github/instructions/*.instructions.md` | `.github/instructions/dataverse-plugin-*.instructions.md` | managed |
 | selected files from `/examples` | `.pillaro/ai/examples/*.cs.txt` (reference copies, never compiled) | managed |
 
 The mapping is `AiInstructionLayout` in `tools/Pillaro.Dataverse.PluginFramework.Cli/AiInstructions/`,

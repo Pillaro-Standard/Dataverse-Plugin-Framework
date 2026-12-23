@@ -3,5 +3,5 @@ The AI instructions for this solution are in `AGENTS.md`, shared with GitHub Cop
 
 @AGENTS.md
 
-The three workflow steps are skills: `/pillaro-plan`, `/pillaro-tests`, `/pillaro-implement`.
+The workflow is two skills: `/dataverse-plugin-plan`, and after the plan is approved `/dataverse-plugin-build`.
 <!-- pillaro:end -->

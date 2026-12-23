@@ -10,29 +10,29 @@
 |---|---|---|
 | PF-REG-001 | `RegisterTask(...)` (runtime) and `Register(...)` (deployment) MUST stay aligned — stage, message, entity, mode: every message a `RegisterTask(...)` lists has its own step. Changing one means checking the other, and the generated manifest is compared with the plan — `validate` cannot see a step that was never declared. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
 | PF-REG-002 | Step ID and image ID MUST be non-empty GUIDs; the validator rejects `Guid.Empty` and placeholder patterns. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
-| PF-REG-003 | NEVER invent a GUID without an explicit policy for where it comes from. | — |
+| PF-REG-003 | A new step or image ID is the output of `New-Guid`, run once per ID. NEVER write a GUID from memory, and NEVER copy one from `/docs`, `/examples` or another solution. | — |
 | PF-REG-004 | A synchronous Update step MUST have filtering attributes; prefer `WhenChanged(...)` for readability and typed flow. Do not set filtering attributes on Create. The step runs on every Create, so use task validation to decide whether the task applies. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
 | PF-REG-005 | Pre-images: PreValidation, PreOperation or PostOperation, never on Create. Post-images: PostOperation only, never on Delete. `WithBothImage(...)`: PostOperation, not Create/Delete; it registers **one** image of type Both with the same columns for pre and post — plan it as one image. MainOperation (Custom API): no images. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
 | PF-REG-006 | Image keys (entity alias, defaulting to the image name) unique within the pre-image and within the post-image collection of a step; image IDs unique across the manifest. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
-| PF-REG-007 | In `Register(...)` select attributes with typed selectors (`c => c.FirstName`), as `/examples` do. String literals only in the shipped template example; for new code a missing early-bound type is a stop (PF-DATA-007/009). | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
+| PF-REG-007 | In `Register(...)` select attributes with typed selectors (`c => c.FirstName`), as `/examples` do. String literals only in the shipped template example; for new code a missing early-bound type is generated first (PF-DATA-007/009). | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md) |
 | PF-REG-008 | Always set `WithName(...)`, in the form `{StepPrefix} {entity} {Message} {Stage} {Mode}` (drop entity for custom API/action). An unset name is not managed by deployment. | decision D4, [plugin-registration-api.md — Step Naming](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md#step-naming) |
 | PF-REG-009 | The step name describes coordinates, not purpose. Purpose is already carried by the plugin and task class names. | decision D4 |
 | PF-REG-010 | One step per entity × message × stage × mode. A new task with existing coordinates extends that step (filtering attributes and image columns = union of all its tasks); never a duplicate step. | observed in large production solutions |
 | PF-REG-011 | `RegisterTask<T>(...)` order is execution order. Group by stage; register value-setting tasks before tasks that read the value. No commented-out registrations. | [execution-pipeline.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/execution-pipeline.md) |
-| PF-REG-012 | A Custom API's main operation is `RegisterTask<T>(PluginStage.Mainoperation, …)` + `OnMessage(...).MainOperation()`. It creates no `SdkMessageProcessingStep` (deploy shows `[TYPE-ONLY]`); the Custom API is bound to the plugin type through `CustomAPI.PluginTypeId`. `OnMessage(...)` still takes an ID that identifies the registration in the manifest: it is a GUID from the developer like any step ID (PF-REG-002/003), so the plan lists it among the needed GUIDs. | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md#custom-api-mainoperation-registration) |
+| PF-REG-012 | A Custom API's main operation is `RegisterTask<T>(PluginStage.Mainoperation, …)` + `OnMessage(...).MainOperation()`. It creates no `SdkMessageProcessingStep` (deploy shows `[TYPE-ONLY]`); the Custom API is bound to the plugin type through `CustomAPI.PluginTypeId`. `OnMessage(...)` still takes an ID that identifies the registration in the manifest: it is a new GUID like any step ID (PF-REG-002/003). | [plugin-registration-api.md](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/plugin-registration-api.md#custom-api-mainoperation-registration) |
 
 ## Where GUIDs come from (PF-REG-002/003 — hard boundary)
 
-There is no `pillaro new-step` generator yet (tracked as a P1 follow-up). Until it exists:
-
-- **Never copy a GUID from `/docs` or `/examples`.** Those are real IDs from the framework's own
-  registered environments; a collision across solutions corrupts registration metadata on deploy.
-- **Never invent one either.** Ask a human for a freshly generated GUID (e.g. from
-  `[Guid]::NewGuid()` / `New-Guid` run by the developer, or the Plugin Registration Tool), and use
-  exactly the value given.
-- All-zero placeholders (`"00000000-0000-0000-0000-000000000000"`) are fine in a draft you know will
-  be replaced before running `validate` — the validator rejects them, so a forgotten placeholder is
-  caught, not silently deployed.
+- **Run a generator, once per ID**: `New-Guid` in PowerShell (`uuidgen` elsewhere), and use exactly its
+  output. If you cannot run a command, ask the developer for the values.
+- **Never write one yourself.** A GUID a language model writes is not random: it repeats patterns from
+  its training data, so two solutions can end up with the same ID.
+- **Never copy one from `/docs`, `/examples` or another solution.** Those are real IDs; a collision
+  corrupts registration metadata on deploy.
+- **An existing step or image keeps its ID.** A changed ID leaves the old step registered and running
+  next to the new one.
+- All-zero placeholders (`"00000000-0000-0000-0000-000000000000"`) are fine in a draft — the validator
+  rejects them, so a forgotten one is caught, not silently deployed.
 
 ## Keep runtime and deployment registration aligned
 
@@ -43,7 +43,7 @@ RegisterTask<UpdateAddressLabel>(PluginStage.Preoperation, ["Create", "Update"],
 
 ```csharp
 // Deployment metadata (Register(...)) — one step per message, same stage, entity and mode.
-// Step and image ids come from the developer (PF-REG-003); each step has its own.
+// Step and image ids are generated with New-Guid (PF-REG-003); each step has its own.
 registration
     .OnCreate<Contact>("<create-step-id-from-the-developer>")
     .PreOperation()
@@ -83,7 +83,7 @@ When adding a task to an existing plugin:
 2. **If it exists, extend it** — add the new task's trigger attributes to its `WhenChanged(...)` /
    filtering attributes and its needed columns to the existing image. Do not add a second step with
    the same coordinates.
-3. **If it does not exist, add a step** — and a new GUID from a human (PF-REG-003).
+3. **If it does not exist, add a step** with a new ID from `New-Guid` (PF-REG-003).
 4. A shared step's filtering attributes and image columns are the **union** of all its tasks' needs.
    When removing or narrowing a task, recompute the union from the remaining tasks — never remove an
    attribute another task on the same step still validates.

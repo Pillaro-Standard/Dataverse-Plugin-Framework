@@ -1,18 +1,21 @@
 ---
-name: pillaro-plan
-description: "Step 1 of 3 in the Pillaro Dataverse Plugin Framework workflow. Use when someone brings business requirements for Dataverse plugins — a consultant's analysis, a ticket, a change request — and wants them turned into a reviewable plan of plugins, tasks, plug-in steps and tests. Writes no code."
+name: dataverse-plugin-plan
+description: "Use when someone brings business requirements for Dataverse / Dynamics 365 plugins — a consultant's analysis, a ticket, a change request — and wants them turned into a reviewable plan of plugins, tasks, plug-in steps and tests. Writes no code. After the plan is approved, dataverse-plugin-build does the rest."
 argument-hint: "Paste the requirements, or the path to a file with them"
 ---
 
-# Step 1 — Analyze and plan
+<!-- Managed by pillaro-dv ai-sync (Pillaro Dataverse Plugin Framework). Do not edit: the next sync overwrites this file. Your own rules belong in AGENTS.md, outside the managed block. -->
+
+# Plan Dataverse plugins
 
 Turn business requirements written in plain language into a plan a consultant can review without
-reading C#. **Write no code in this step.** The plan is the cheap checkpoint: changing it is a text
-edit, changing code later costs more.
+reading C#. **Write no code in this step.** The plan is the one checkpoint a person has to
+pass: after it is approved, `dataverse-plugin-build` writes the tests and the code, deploys to dev and
+runs the tests on its own. So everything a person must decide belongs in the plan.
 
-Follow [`analysis-workflow.md`](../../../docs/ai/analysis-workflow.md) sections 1–3 and use its
-formats. Paths and names of this solution: [`project-setup.md`](../../project-setup.md). The rules
-are indexed in [`AGENTS.md`](../../entry/AGENTS.md).
+Follow [`analysis-workflow.md`](../../../.pillaro/ai/analysis-workflow.md) sections 1–3 and use its
+formats. Paths and names of this solution: [`project-setup.md`](../../../.pillaro/project-setup.md). The rules
+are indexed in [`AGENTS.md`](../../../AGENTS.md).
 
 ## What to do
 
@@ -41,15 +44,20 @@ are indexed in [`AGENTS.md`](../../entry/AGENTS.md).
    values, and a test that resubmits the same value (PF-TASK-009). If the requirement does not say what
    happens when the value is cleared, ask.
 6. **Check the early-bound types** the tasks need: each entity listed in `EarlyBoundSettings.json`,
-   its class and the needed attributes present in the `Logic` project. Anything missing is a finding —
-   no test or code can be written for that task until the developer generates it (PF-DATA-007). Name the
-   entry to add; never edit `EarlyBoundSettings.json` or run the generator yourself, even after approval.
+   its class and the needed attributes present in the `Logic` project. List what is missing as "to
+   generate", with the entry to add; the build step generates it after approval (PF-DATA-007). Change
+   nothing now.
 7. **Task breakdown** (§3): one task per requirement, split when a requirement bundles two unrelated
    rules. Write the YAML contract for each task, including `registration:`, `sharesStepWith:` and
    `tests:` — the happy path, one test per rejection with its exact message, and the skip or no-change
    cases the preconditions define (PF-TEST-005). Name tasks by the verb vocabulary in
-   [`20-task.md`](../../../docs/ai/rules/20-task.md#naming-vocabulary-pf-task-007).
-8. **Stop and present the plan.** Wait for approval or changes; fold changes in and present it again.
+   [`20-task.md`](../../../.pillaro/ai/rules/20-task.md#naming-vocabulary-pf-task-007).
+8. **Check what the build step will need**, reading only: `expectedEnvironmentUrl` in the `Plugins`
+   project's `PillaroSettings.json` and `ExpectedEnvironmentUrl` in the test settings name the same dev
+   environment, and `solution` is a real solution name. What is missing goes into the questions — the
+   owner's initials for new test classes too — so the build does not stop to ask later. Never open a file or variable that holds the
+   connection string.
+9. **Stop and present the plan.** Wait for approval or changes; fold changes in and present it again.
 
 ## Output
 
@@ -83,15 +91,15 @@ ends with "Recommended: …" — one answer, and how it would change the tests. 
 narrowest reading of the requirement: it never adds a trigger, a message, a write, a record or a rule
 the requirement does not state. A message the requirement does not name (Create, when it says
 "changes") is not in the plan; ask about it, recommended "not included". The list covers missing values,
-entities without early-bound types, framework version gaps, step or image GUIDs that will be needed.
+early-bound types to generate, framework version gaps, missing dev environment settings.
 
 ## Never
 
 - Invent a business rule, a value, a trigger or a rejection message. A rejection message is copied
   verbatim, in the users' language (PF-ERR-004).
-- Propose a step or image GUID (PF-REG-002/003).
+- Put a step or image GUID in the plan. The build step generates them (PF-REG-003).
 - Skip the review and continue to tests or code "to save a round trip".
 - Overwrite the plan the reviewer approved. Record the approval's decisions below it, so the reviewed
   version stays readable.
 
-Next step, after the plan is approved: `pillaro-tests` for one task.
+Next step, after the plan is approved: `dataverse-plugin-build`.

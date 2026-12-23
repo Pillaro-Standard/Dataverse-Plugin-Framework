@@ -35,7 +35,7 @@ declares the deployment metadata of its steps. All business logic is in tasks.
   They must agree with the attributes the tasks validate — an attribute the task checks but the step
   does not filter on never triggers the task.
 - Select attributes with typed selectors (`c => c.FirstName`). String literals only in the shipped
-  template example; for new code a missing early-bound type is a stop (PF-REG-007, PF-DATA-007).
+  template example; for new code a missing early-bound type is generated first (PF-REG-007, PF-DATA-007).
 - Every message a `RegisterTask<T>(...)` lists has its own step in `Register(...)`. After the build,
   compare the generated manifest with the plan — `validate` cannot see a step nobody declared (PF-REG-001).
 - Always set `WithName($"{StepPrefix} <entity> <Message> <Stage> <Mode>")`. The name describes the
@@ -49,9 +49,10 @@ declares the deployment metadata of its steps. All business logic is in tasks.
 
 ## Step and image GUIDs
 
-Never invent a GUID and never copy one from `/docs` or `/examples` (PF-REG-002/003). Ask the
-developer for a new one (`New-Guid`) and use exactly the value given. While you wait, an all-zero
-placeholder is acceptable in a draft — `validate` rejects it, so it cannot be deployed by accident.
+Run `New-Guid` once per new step or image and use exactly its output. Never write a GUID yourself and
+never copy one from `/docs` or `/examples` (PF-REG-002/003). If you cannot run a command, leave an
+all-zero placeholder and ask the developer — `validate` rejects it, so it cannot be deployed by
+accident. An existing step or image keeps its ID.
 
 ## Shape
 
@@ -71,18 +72,18 @@ public class ContactPlugin : PluginBase
     public override void Register(IPluginRegistration registration)
     {
         registration
-            .OnUpdate<Contact>("<step id from the developer>")
+            .OnUpdate<Contact>("<step id from New-Guid>")
             .PreOperation()
             .Synchronous()
             .WithName($"{StepPrefix} contact Update PreOperation Synchronous")
             .WhenChanged(c => c.JobTitle);
 
         registration
-            .OnDelete<Contact>("<step id from the developer>")
+            .OnDelete<Contact>("<step id from New-Guid>")
             .PostOperation()
             .Synchronous()
             .WithName($"{StepPrefix} contact Delete PostOperation Synchronous")
-            .WithPreImage("<image id from the developer>", "image", c => c.FirstName, c => c.LastName, c => c.ParentCustomerId);
+            .WithPreImage("<image id from New-Guid>", "image", c => c.FirstName, c => c.LastName, c => c.ParentCustomerId);
     }
 }
 ```

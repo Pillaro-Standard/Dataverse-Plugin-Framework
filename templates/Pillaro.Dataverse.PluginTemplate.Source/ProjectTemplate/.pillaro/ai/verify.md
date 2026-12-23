@@ -65,6 +65,7 @@ formed, not that it is the intended one: a step the plan asks for but nobody dec
 image, or a filter left out all validate cleanly. For each step in the plan's `registration:` block,
 find it in `artifacts/plugin-manifest.json` — entity, message, stage, mode, filtering attributes,
 images — and check that each task's `RegisterTask<T>(...)` messages have a step each (PF-REG-001).
+
 ## Fast loop — a legacy-format solution
 
 Locate MSBuild once per session (no need to open Visual Studio):
@@ -87,10 +88,56 @@ If a `dotnet build`/`dotnet test` was ever run against legacy projects, their re
 "RuntimeIdentifier"`). Recover with `& $msbuild "YourSolution.sln" /t:Restore`, then build again.
 
 
+## Generate early-bound types
+
+Only when the approved plan lists a missing type (PF-DATA-007). Add the entity to `entityNamesFilter` in
+`Tools\EarlyBound\EarlyBoundSettings.json`, then, in the `Logic` project folder:
+
+```powershell
+pac modelbuilder build --outdirectory "EarlyBound" --settingsTemplateFile "Tools\EarlyBound\EarlyBoundSettings.json" --environment "<the expectedEnvironmentUrl value>"
+if ($LASTEXITCODE -ne 0) { throw "pac modelbuilder failed with exit code $LASTEXITCODE." }
+```
+
+Use this command, not `GenerateEarlyBound.bat`: the script reads whichever environment `pac` has active.
+`pac` prints `Found unknown argument /ENVIRONMENT.` and still honors the option; the line
+`Connected to...` names the environment it read.
+`pac` only reads metadata here. It uses the user's sign-in; if there is none, ask the user to run
+`pac auth create`. Afterwards `git diff --stat` shows whether types of other entities changed too — that
+means the environment's schema moved on; report it.
+
+## Deploy to dev
+
+Only as PF-PROC-005 allows ([`90-process-security.md`](rules/90-process-security.md)): to the environment in
+`profiles.<profile>.expectedEnvironmentUrl` of the `Plugins` project's `PillaroSettings.json`, after the fast
+loop passed. Build the configuration the profile points at (`debug` → `bin/Debug`), then call the CLI
+directly — `$cliDll` as in the fast loop:
+
+```powershell
+dotnet build "path\to\YourSolution.Plugins\YourSolution.Plugins.csproj" -c Debug
+if ($LASTEXITCODE -ne 0) { throw 'Plugins build failed.' }
+dotnet $cliDll deploy --settings "path\to\YourSolution.Plugins\PillaroSettings.json" --profile debug --require-expected-environment
+if ($LASTEXITCODE -ne 0) { throw "deploy failed with exit code $LASTEXITCODE." }
+```
+
+| Exit code | Meaning |
+|---|---|
+| `0` | deployed; the output names the environment |
+| `1` | failed while deploying, or the connection reached another environment than expected — read the message |
+| `2` | `--require-expected-environment` is unknown: the framework is older than 1.3.0. Do not deploy without it; report it |
+| `3` | nothing was deployed: no expected environment, a connection to another one, a missing DLL, solution name or connection string |
+| `4` | the registration is invalid; run `validate` |
+
+Dataverse needs a moment before new or changed steps run. If the first test run right after a deployment
+fails exactly as if the change were not there, run the tests once more before you look for a fault in the
+code.
+
+The connection string is in the environment variable the settings name (`DV_CONN` by default). Check only
+that it is set — `[bool]$env:DV_CONN` — and never print it.
+
 ## Slow loop — integration tests against a live dev environment
 
 Only if PF-ENV-001..007 (see [`.pillaro/ai/rules/70-testing.md`](rules/70-testing.md)) are satisfied —
-in particular, only against a dedicated dev environment, and never one you deployed to yourself.
+in particular, only against a dedicated dev environment.
 
 ```powershell
 dotnet test "path\to\YourSolution.Tests\YourSolution.Tests.csproj" -c Debug --filter "FullyQualifiedName~YourNewTaskName"
@@ -103,13 +150,12 @@ dotnet test "path\to\YourSolution.Tests\YourSolution.Tests.csproj" -c Debug --fi
   that stays red after implementation is fixed by fixing the task, never by editing the test
   (PF-ENV-007).
 
-## What cannot be verified this way
+## What is not verified without a deployment
 
-Deployment, plugin step registration in Dataverse, and end-to-end execution triggered by real
-Dataverse events all require an actual `deploy` run — which you do not perform yourself
-(PF-PROC-005). The fast loop above proves the code compiles and the registration metadata is
-internally valid; it does not prove the plugin is registered or wired up in any environment. That
-proof comes from the slow loop, after a human has deployed the build.
+The fast loop proves the code compiles and the registration metadata is internally valid; it does not
+prove the plugin is registered or works in any environment. That proof is the slow loop after a
+deployment. When you could not deploy — no expected environment, no connection — say in the report that
+the behavior is not verified, never that the task is done.
 
 ## ➡️ Related
 

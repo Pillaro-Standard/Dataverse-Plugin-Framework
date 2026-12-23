@@ -11,9 +11,9 @@
 | PF-DATA-004 | Early-bound types are namespaced under `Logic.` (e.g. `Logic.Contact`). | [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 | PF-DATA-005 | NEVER write or edit files under `EarlyBound/`. `pac modelbuilder` generates them. | [early-bound-generation.md — File Ownership](../../plugins/early-bound-generation.md#file-ownership) |
 | PF-DATA-006 | Early-bound classes live in the `Logic` project; generation runs from the `Logic` project root. This framework's own `src/` is not a layout example (see [00-architecture.md](./00-architecture.md)). | decision D1, [architecture.md](../../plugins/architecture.md) |
-| PF-DATA-007 | A missing early-bound type or attribute means STOP and tell the developer what to generate. NEVER hand-write a partial class, NEVER fall back to late-bound access to route around it. Do not edit `EarlyBoundSettings.json` and do not run `GenerateEarlyBound.bat` or `pac modelbuilder` yourself — even after the plan is approved: report the exact entry to add and stop. Generating types is the developer's step, against their environment. | [early-bound-generation.md](../../plugins/early-bound-generation.md) |
+| PF-DATA-007 | A missing early-bound type or attribute is generated, never worked around: NEVER hand-write a partial class, NEVER fall back to late-bound access. The plan lists what is missing; after approval add the entity to `entityNamesFilter` in `EarlyBoundSettings.json` and run `pac modelbuilder` with `--environment` set to the expected dev environment ([verify.md](../verify.md#generate-early-bound-types)). STOP when `pac` is missing or not signed in, no dev environment is named, or the attribute is still missing afterwards — it does not exist in Dataverse, and creating it is not yours to decide. | [early-bound-generation.md](../../plugins/early-bound-generation.md) |
 | PF-DATA-008 | Wherever an API takes an attribute name as a string (validation chain, `ColumnSet`, indexers), use `Entity.Fields.X`; in `Register(...)` use typed selectors (PF-REG-007). `nameof(...)` as an attribute name is NEVER correct — it returns the C# property name, not the logical name, and the mismatch fails silently at runtime. | decision D2 |
-| PF-DATA-009 | The shipped template example uses literal logical names before generation. For new business code, follow PF-DATA-007 if a required type or attribute is missing. Once generated, use `Fields` constants and typed registration selectors. | decision D2 |
+| PF-DATA-009 | The shipped template example uses literal logical names before generation. For new business code, follow PF-DATA-007 when a required type or attribute is missing. Once generated, use `Fields` constants and typed registration selectors. | decision D2 |
 | PF-DATA-010 | Updates of existing records that belong to the current operation go through `TaskContext.AddEntityToUpdate(entity, ServiceUser)`, not a direct `Update(...)`. The record id is required. Values for the record being saved in a pre-stage are merged into the target only for `ServiceUser.User` and only after all tasks ran — a later task does not see them in `ContextEntity`; set `ContextEntity` directly when the next task needs the value. Pick `ServiceUser` like a provider context (`User` default; `InitiatingUser` when the audit must show the person, e.g. post-operation Delete; `Admin` with a justification). | [task-model.md](../../plugins/task-model.md), `PluginBase.ApplyEntitiesToUpdate` |
 
 ## Attribute names (read this before writing your first task)
@@ -21,8 +21,8 @@
 A freshly generated project from the template has **no early-bound types at all** — `ExampleTask`
 uses `TaskBase<Entity>` (late-bound) and `ExamplePlugin` uses string-based registration, so the
 template compiles before `pac modelbuilder` has run. That is the only place literal names belong. New
-business code waits for generation: a type or attribute it needs that is missing is a stop
-(PF-DATA-007), found in the plan, before any test or stub is written.
+business code waits for generation: a type or attribute it needs that is missing is
+listed in the plan and generated before any test or stub is written (PF-DATA-007).
 
 ```csharp
 // ✅ The shipped template example only — written before any type was generated

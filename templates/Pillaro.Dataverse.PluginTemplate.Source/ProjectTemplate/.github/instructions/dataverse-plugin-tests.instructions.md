@@ -71,7 +71,8 @@ integration test project, the one that references `Pillaro.Dataverse.PluginFrame
 
 ## Running the tests
 
-- Only when you are told to, and only against a dedicated dev environment (PF-TEST-007, PF-ENV-001).
+- Only when you are told to — running `dataverse-plugin-build` on an approved plan is that — and only
+  against a dedicated dev environment (PF-TEST-007, PF-ENV-001).
 - The connection string comes from user-secrets or an environment variable. Never write it anywhere
   (PF-ENV-002).
 - Before the first run, check two things: the test project's `Pillaro.Dataverse.PluginFramework.Testing`

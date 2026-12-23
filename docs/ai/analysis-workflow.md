@@ -199,9 +199,9 @@ the original requirement without reading any code. **Adjust the plan here** — 
 precondition, split a task, change a message list — before anything is implemented. Changing the
 plan after code exists is possible but costs more; changing it now costs a text edit.
 
-## 4. Execute (TDD, per task)
+## 4. Execute (TDD)
 
-Once the plan for a task is approved:
+Once the plan is approved, the rest runs without a stop between tasks (`dataverse-plugin-build`):
 
 1. Write its tests from the `tests:` list — happy path(s), the rejection path where `onFailure` is
    set, and the skip or no-change cases the preconditions define (PF-TEST-005). Run them: the tests of
@@ -216,7 +216,7 @@ Once the plan for a task is approved:
 4. Run the fast loop ([`docs/ai/verify.md`](./verify.md)): build, `manifest`, `validate`, and compare
    the manifest with the `registration:` block — every step and image the plan names, with its
    filters, and nothing else.
-5. Hand off to a human for deployment (PF-PROC-005 — never run `deploy` yourself).
+5. Deploy to the dev environment the team named, and nowhere else (PF-PROC-005).
 6. After deployment, run the new task's tests **and the tests of every task in `sharesStepWith`**
    against the dev environment (PF-ENV-*). A new task on a shared step can break its neighbours —
    a wider filtering attribute set, a stricter rejection, or a changed value makes their tests fail
@@ -250,12 +250,11 @@ R3 — Normalize the customer's phone number
 
 ## Where this lives per tool
 
-Claude Code, GitHub Copilot and Codex run this workflow with the same three skills, one per review
-checkpoint:
+Claude Code, GitHub Copilot and Codex run this workflow with the same two skills. A person reviews
+the plan between them:
 
-- [`pillaro-plan`](../../ai/skills/pillaro-plan/SKILL.md) — steps 1–3 of this document,
-- [`pillaro-tests`](../../ai/skills/pillaro-tests/SKILL.md) — step 4.1, per approved task,
-- [`pillaro-implement`](../../ai/skills/pillaro-implement/SKILL.md) — steps 4.2–4.5.
+- [`dataverse-plugin-plan`](../../ai/skills/dataverse-plugin-plan/SKILL.md) — sections 1–3 of this document,
+- [`dataverse-plugin-build`](../../ai/skills/dataverse-plugin-build/SKILL.md) — section 4, for all approved tasks.
 
 Every tool reads the rules through `AGENTS.md` (Claude Code through `CLAUDE.md`, which imports it).
 GitHub Copilot also applies the instructions in [`.github/instructions/`](../../.github/instructions/)

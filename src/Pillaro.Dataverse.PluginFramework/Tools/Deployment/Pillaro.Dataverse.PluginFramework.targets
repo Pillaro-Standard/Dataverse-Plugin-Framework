@@ -135,7 +135,8 @@
   "defaultProfile": "debug",
   "profiles": {
     "debug": {
-      "pluginAssemblyPath": "bin/Debug/$(AssemblyName).dll"
+      "pluginAssemblyPath": "bin/Debug/$(AssemblyName).dll",
+      "expectedEnvironmentUrl": ""
     },
     "release": {
       "pluginAssemblyPath": "bin/Release/$(AssemblyName).dll"

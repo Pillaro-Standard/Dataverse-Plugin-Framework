@@ -27,6 +27,8 @@ pillaro-dv deploy [options]
                       the file's defaultProfile.
   --just-assembly     Deploy only the plugin assembly and skip step and image
                       synchronization.
+  --require-expected-environment
+                      Refuse to deploy when the profile has no expectedEnvironmentUrl.
 ```
 
 ```text
@@ -39,8 +41,9 @@ pillaro-dv ai-sync [--root <folder>] [--check]         AI instructions into the 
 `ai-sync` writes the framework's AI instructions for Claude Code, GitHub Copilot and Codex into the
 solution root, in the version of this CLI: `AGENTS.md`, `CLAUDE.md` and
 `.github/copilot-instructions.md` (only the block between `pillaro:begin` and `pillaro:end` is
-replaced), managed files in `.pillaro/ai/`, `.github/instructions/pillaro-*`,
-`.claude/skills/pillaro-*` and `.agents/skills/pillaro-*`, and `.pillaro/project-setup.md` once.
+replaced), managed files in `.pillaro/ai/` and `.github/instructions/dataverse-plugin-*`, the skills
+`dataverse-plugin-plan` and `dataverse-plugin-build` in `.claude/skills/` and `.agents/skills/`, and
+`.pillaro/project-setup.md` once.
 `--check` changes nothing and exits with 3 when the instructions are out of date. The framework
 package also generates `Tools/AI/SyncAiInstructions.bat`, which runs it. `pillaro-dv ai-sync --help`
 lists its options.
@@ -52,6 +55,8 @@ generates next to your plugin project:
 
 - `solution` — unique name of the target Dataverse solution
 - `profiles.<profile>.pluginAssemblyPath` — path to the merged plugin assembly
+- `profiles.<profile>.expectedEnvironmentUrl` — optional; the only environment the
+  profile may deploy to. `deploy` refuses any other before it writes anything
 - `dataverse.connectionStringEnvironmentVariable` — name of the environment
   variable holding the Dataverse connection string (`DV_CONN` by default)
 
