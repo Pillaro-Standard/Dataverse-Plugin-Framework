@@ -1,5 +1,6 @@
 {
   "name": "pillaro",
+  "description": "Claude Code plugins from Pillaro for building Dataverse / Dynamics 365 plugins.",
   "owner": {
     "name": "Pillaro"
   },
