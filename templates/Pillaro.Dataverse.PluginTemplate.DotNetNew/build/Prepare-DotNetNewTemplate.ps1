@@ -74,6 +74,9 @@ if (Test-Path -LiteralPath $iconPath) {
     Remove-Item -LiteralPath $iconPath -Force
 }
 
+# The shared source is written for the Visual Studio template, where $safeprojectname$ inside a
+# subproject is that subproject's own name (Contoso.Crm.Logic) and $ext_safeprojectname$ is the
+# solution's. In dotnet new there is one name, the solution's, so the project suffix is added here.
 $transformations = @{
     'Logic\README.md' = @(
         @{
@@ -99,6 +102,10 @@ $transformations = @{
         @{
             From = 'namespace $safeprojectname$.Plugins;'
             To   = 'namespace $safeprojectname$.Logic.Plugins;'
+        },
+        @{
+            From = '$ext_safeprojectname$'
+            To   = '$safeprojectname$'
         }
     )
     'Logic\Tasks\Example\ExampleTask.cs' = @(

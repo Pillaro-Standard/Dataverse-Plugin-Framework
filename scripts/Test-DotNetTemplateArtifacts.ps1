@@ -369,6 +369,10 @@ function Invoke-DotNetNewSmoke {
             Expected = "namespace $SmokeProjectName.Logic.Plugins;"
         },
         @{
+            Path = Join-Path $generatedRoot 'Logic\Plugins\PluginBase.cs'
+            Expected = "StepPrefix = ""$SmokeProjectName"";"
+        },
+        @{
             Path = Join-Path $generatedRoot 'Logic\Plugins\ExamplePlugin.cs'
             Expected = "namespace $SmokeProjectName.Logic.Plugins;"
         },
@@ -394,11 +398,11 @@ function Invoke-DotNetNewSmoke {
         Assert-PathExists -Path $check.Path -Description 'Generated template file'
         $content = Get-Content -LiteralPath $check.Path -Raw
         if ($content -notmatch [Regex]::Escape($check.Expected)) {
-            throw "Generated file '$($check.Path)' does not contain expected namespace '$($check.Expected)'."
+            throw "Generated file '$($check.Path)' does not contain '$($check.Expected)'."
         }
 
-        if ($content -match '\$safeprojectname\$') {
-            throw ('Generated file ''' + $check.Path + ''' still contains literal "$safeprojectname$".')
+        if ($content -match '\$(ext_)?safeprojectname\$') {
+            throw ('Generated file ''' + $check.Path + ''' still contains a literal project name placeholder.')
         }
     }
 

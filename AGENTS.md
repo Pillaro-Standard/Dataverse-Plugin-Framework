@@ -120,6 +120,10 @@ project declares `ProxyTypesAssemblyAttribute` and the `Logic` project sets
 `EnableDefaultCompileItems` to `false`, and tell the developer if not. If a feature is missing, say
 so in the plan — never assume it silently works.
 
+A project created from the Visual Studio template 1.0.3 or older has a doubled `Logic` in its
+namespaces (`Contoso.Crm.Logic.Logic.Plugins`), where `Logic.Contact.Fields.X` fails with CS0234. Tell
+the developer to replace `.Logic.Logic` with `.Logic`; do not work around it with other names or strings.
+
 ## 🐢 Slow loop (integration tests — conditions apply)
 
 Only if you have been given a live connection to a **dedicated dev environment** (never test/UAT/

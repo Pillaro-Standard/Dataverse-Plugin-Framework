@@ -93,6 +93,10 @@ packages and a partial upgrade leaves them different:
 | CLI `manifest` / `validate`; early-bound namespace default without `.EarlyBound`; these AI instructions | 1.3.0, release candidates included |
 | `ExpectedEnvironmentUrl` check in the test fixture (PF-ENV-006) | `Pillaro.Dataverse.PluginFramework.Testing` in the **test project** — a separate package from the framework — 1.3.0, release candidates included. With an older one the setting is ignored: no integration tests, only the offline build |
 
+A project created from the Visual Studio template 1.0.3 or older has a doubled `Logic` in its
+namespaces (`Contoso.Crm.Logic.Logic.Plugins`), where `Logic.Contact.Fields.X` fails with CS0234. Tell
+the developer to replace `.Logic.Logic` with `.Logic`; do not work around it with other names or strings.
+
 If a feature the work needs is missing, say so in the plan — never assume it silently works.
 
 ## Integration tests against a live environment

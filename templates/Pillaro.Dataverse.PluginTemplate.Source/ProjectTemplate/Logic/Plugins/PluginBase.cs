@@ -1,4 +1,4 @@
-namespace $safeprojectname$.Logic.Plugins;
+namespace $safeprojectname$.Plugins;
 
 public abstract class PluginBase(string unsecureConfig, string secureConfig) : Pillaro.Dataverse.PluginFramework.Plugins.PluginBase(unsecureConfig, secureConfig)
 {
@@ -7,7 +7,7 @@ public abstract class PluginBase(string unsecureConfig, string secureConfig) : P
     /// Dataverse lists and separates them from Microsoft and ISV steps.
     /// Step names follow: {StepPrefix} {entity} {Message} {Stage} {Mode}
     /// </summary>
-    protected const string StepPrefix = "$safeprojectname$";
+    protected const string StepPrefix = "$ext_safeprojectname$";
 
     public override string GetVersion()
     {

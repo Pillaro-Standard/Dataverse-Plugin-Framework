@@ -1,8 +1,8 @@
-using $safeprojectname$.Logic.Tasks.Example;
+using $safeprojectname$.Tasks.Example;
 using Pillaro.Dataverse.PluginFramework.Plugins;
 using Pillaro.Dataverse.PluginFramework.PluginRegistrations;
 
-namespace $safeprojectname$.Logic.Plugins;
+namespace $safeprojectname$.Plugins;
 
 public class ExamplePlugin : PluginBase
 {
