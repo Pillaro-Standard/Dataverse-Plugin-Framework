@@ -25,8 +25,8 @@ namespace Pillaro.Dataverse.PluginFramework.Examples.Logic.Plugins
                 .PreValidation()
                 .Synchronous()
                 .WithName($"{StepPrefix} contact Create PreValidation Synchronous")
-                // No filtering attributes on Create: Dataverse evaluates them on Update only, so the
-                // tasks decide from the submitted columns whether they apply.
+                // No filtering attributes on Create: the step runs on every Create, so the tasks
+                // decide in their validation whether they apply.
                 .Rank(1);
 
             registration

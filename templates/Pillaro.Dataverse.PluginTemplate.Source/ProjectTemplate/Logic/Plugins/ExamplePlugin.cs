@@ -24,7 +24,8 @@ public class ExamplePlugin : PluginBase
             .PreValidation()
             .Synchronous()
             .WithName($"{StepPrefix} contact Create PreValidation Synchronous")
-            // No filtering attributes on Create: Dataverse evaluates them on Update only.
+            // No filtering attributes on Create: the step runs on every Create, so the task's
+            // validation decides whether the task applies.
             .Rank(1);
 
         registration

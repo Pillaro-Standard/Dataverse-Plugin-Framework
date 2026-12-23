@@ -49,6 +49,12 @@ public sealed class ContactPlugin : PluginBase
             .WhenChanged(Contact.Fields.FirstName, Contact.Fields.LastName);
 
         registration
+            .OnCreate<Contact>("00000000-0000-0000-0000-000000000000")
+            .PreOperation()
+            .Synchronous()
+            .Rank(1);
+
+        registration
             .OnUpdate<Contact>("00000000-0000-0000-0000-000000000000")
             .PreOperation()
             .Synchronous()
@@ -203,7 +209,7 @@ If you need to generate these types for your solution, see [Early-Bound Entity G
 Filtering attributes are stored on `sdkmessageprocessingstep.filteringattributes`. Declare them with either `WithFilteringAttributes(...)` or its alias `WhenChanged(...)`, and with either string constants or typed expressions.
 
 > [!IMPORTANT]
-> Dataverse evaluates filtering attributes on Update, not on Create. The API accepts them on a Create step and Dataverse stores them, but the step still runs on every Create. Leave them out there and decide in the task's validation chain whether the submitted columns concern it.
+> Do not set filtering attributes on Create. The API accepts them there and Dataverse stores them, but the step runs on every Create, so use task validation to decide whether the task applies.
 
 For Update steps, use `WhenChanged(...)` or `WithFilteringAttributes(...)`. `WhenChanged(...)` is preferred for readability:
 
@@ -445,6 +451,12 @@ The plugin `Register` method is responsible for deployment metadata only:
 ```csharp
 public override void Register(IPluginRegistration registration)
 {
+    // One step per message the task is registered for.
+    registration
+        .OnCreate<Contact>("00000000-0000-0000-0000-000000000000")
+        .PreOperation()
+        .Synchronous();
+
     registration
         .OnUpdate<Contact>("00000000-0000-0000-0000-000000000000")
         .PreOperation()

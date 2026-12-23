@@ -31,8 +31,8 @@ are indexed in [`AGENTS.md`](../../../AGENTS.md).
    to see whether that step exists. If it does, the task joins it: list the filtering attributes and
    image columns it adds and the tasks already on it (PF-REG-010), and keep their order — a task that
    reads a value runs after the task that sets it (PF-REG-011). Create and Update are separate steps:
-   list each with its own neighbours, filters and images. Dataverse evaluates filters on Update steps only: a Create
-   step runs on every Create, whatever its filter. A new rejection can also break tests of tasks on other steps: list every
+   list each with its own neighbours, filters and images. Plan no filter on a Create
+   step: it runs on every Create, whatever its filter. A new rejection can also break tests of tasks on other steps: list every
    existing test that sends the same message to the same entity, at any stage, whose data the new rule
    would reject, and put the data change — or the conflict between the requirements — in the plan.
    Find them by searching the entity's test folder for every attribute the new rule checks — each
