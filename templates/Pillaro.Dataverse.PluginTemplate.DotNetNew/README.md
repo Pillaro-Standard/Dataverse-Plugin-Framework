@@ -21,6 +21,9 @@ project file names and the solution file, so `-n MySolution` produces
 MySolution/
 ├── MySolution.slnx
 ├── LICENSE.txt
+├── .gitignore
+├── AGENTS.md, CLAUDE.md         # instructions for AI agents
+├── .pillaro/, .claude/, .agents/, .github/   # rules, skills, Copilot instructions
 ├── .vscode/
 │   ├── extensions.json          # recommends the C# Dev Kit
 │   └── settings.json            # points OmniSharp at MySolution.slnx
@@ -55,6 +58,15 @@ script variants), `Tools/Deployment/` (`DeployPlugins.bat`, `DeployPlugins.ps1`)
 `Tools/EarlyBound/` (`GenerateEarlyBound.bat`, `EarlyBoundSettings.json`) and a
 `PillaroSettings.json`. These are regenerated on build; configure behaviour in
 `PillaroSettings.json` rather than editing them.
+
+## Build with AI
+
+The solution contains instructions for Claude Code, GitHub Copilot and Codex. `dataverse-plugin-plan`
+turns plain-language requirements into a plan you approve; `dataverse-plugin-build` writes the tests and
+the code, deploys to your dev environment and runs the tests there. After each framework package update,
+run `Logic/Tools/AI/SyncAiInstructions.bat`.
+
+Guide: [Build plugins with AI](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/ai/README.md)
 
 ## What to do next
 
@@ -96,7 +108,8 @@ script variants), `Tools/Deployment/` (`DeployPlugins.bat`, `DeployPlugins.ps1`)
 
 7. Replace `ExamplePlugin` and `ExampleTask` with your own. The example registers
    a synchronous PreValidation step on `contact` Create/Update; the GUIDs in
-   `Register(...)` are step identifiers you should regenerate for your own steps.
+   `Register(...)` are step identifiers generated for this project. Every step you add needs its own
+   (`New-Guid`).
 
 ## Prerequisites
 

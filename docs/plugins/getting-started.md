@@ -51,6 +51,10 @@ Template links:
 > Use the [Visual Studio VSIX template](https://marketplace.visualstudio.com/items?itemName=Pillaro.PillaroDataversePluginVisualStudioTemplate) when you specifically need an installable Visual Studio extension or Marketplace presence.
 > For everyday project creation, the [`dotnet new` template](https://www.nuget.org/packages/Pillaro.Dataverse.PluginTemplate.DotNetNew) is the recommended starting point.
 
+> [!TIP]
+> Want Claude Code, GitHub Copilot or Codex to write the plugins? Set up the solution with this guide, then
+> continue with [Build plugins with AI](../ai/README.md).
+
 ---
 
 ## ⚙️ Prerequisites
@@ -251,6 +255,12 @@ In the `Logic` project (early-bound generation, §6.3):
     Tools/EarlyBound/
 
 - early-bound generation helper files, because generated entity classes are consumed by tasks and features in `Logic`
+
+Also in the `Logic` project (AI instructions, framework 1.3.0 or newer):
+
+    Tools/AI/
+
+- `SyncAiInstructions.bat`, which writes the instructions for AI agents into the solution root; see [Build plugins with AI](../ai/README.md)
 
 > [!IMPORTANT]
 > Do not generate early-bound classes in `Plugins`. The template ships with
@@ -591,6 +601,7 @@ Continue with:
 - [Early-Bound Entity Generation](./early-bound-generation.md)
 - [Deployment Plugins](./deployment-plugins.md)
 - [Testing Overview](../tests/testing.md)
+- [Build plugins with AI](../ai/README.md)
 
 > [!NOTE]
 > Plugin documentation lives under `/docs/plugins/`.
