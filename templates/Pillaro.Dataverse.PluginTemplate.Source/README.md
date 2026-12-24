@@ -93,7 +93,7 @@ When changing the generated project structure:
 After changing files in this project, validate the generated Visual Studio template through the VSIX project:
 
 ```powershell
-dotnet build "templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj" `
+dotnet build "templates/VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj" `
   /p:ArtifactsDirectory="artifacts/templates"
 
 powershell -NoProfile -ExecutionPolicy Bypass `

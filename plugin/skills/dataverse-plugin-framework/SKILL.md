@@ -1,28 +1,27 @@
 ---
 name: dataverse-plugin-framework
-description: "Sets up and starts work with the open-source Pillaro Dataverse Plugin Framework for Dataverse / Dynamics 365 plugins in C#. Use when someone wants to create a new Dataverse plugin project or solution, add AI instructions to a solution that uses the framework, update it to a version that has them, or turn requirements into plugins in such a solution. Creates the solution from the framework's template, builds it, fills in the dev environment settings, then hands over to the solution's own dataverse-plugin-plan and dataverse-plugin-build skills. Shows what it will do and asks before it changes anything."
+description: "Sets up C# solutions for Dataverse / Dynamics 365 plugins on the open-source Pillaro Dataverse Plugin Framework. Use when someone wants to create a new Dataverse plugin project or solution, get an existing solution on the framework ready for planning and building plugins, or update the framework in it. Creates the solution from the framework's template, builds it and fills in the dev environment settings. Shows what it will do and asks before it changes anything. For requirements use dataverse-plugin-plan, for an approved plan dataverse-plugin-build."
 ---
 
-# Pillaro Dataverse Plugin Framework
+# Set up a solution on the Pillaro Dataverse Plugin Framework
 
-The [Pillaro Dataverse Plugin Framework](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework)
-(Apache-2.0) splits Dataverse plugins into a thin deployment assembly (`Plugins`) and one class per
-business rule (`Logic`), registers plug-in steps in code, and tests them against a real dev environment
-(`Tests`). This skill gets a solution to the point where requirements can be planned and built.
+The Pillaro Dataverse Plugin Framework (Apache-2.0) splits Dataverse plugins into a thin deployment assembly
+(`Plugins`) and one class per business rule (`Logic`), registers plug-in steps in code, and tests them against a
+real dev environment (`Tests`). This skill gets a solution to the point where requirements can be planned and
+built. That work is done by the plugin's two other skills:
 
-The skills that do that work, `dataverse-plugin-plan` and `dataverse-plugin-build`, are files in the
-solution. They come with the framework's template and NuGet package, so they match the framework version
-the solution uses.
+- `dataverse-plugin-plan` turns requirements into a plan the user approves.
+- `dataverse-plugin-build` carries the approved plan out.
+
+The rules all three follow are part of this plugin: [`AGENTS.md`](references/AGENTS.md).
 
 ## 1. Find out where the user stands
 
-Only read: look for a solution file, project files and `AGENTS.md` in the working folder. Take the first case
-that applies.
+Only read: look for a solution file and project files in the working folder. Take the first case that applies.
 
 | What you find | Go to |
 |---|---|
-| `AGENTS.md` with a line starting `<!-- pillaro:begin`, and `.pillaro/ai/` | [Work in the solution](#5-work-in-the-solution) |
-| A project referencing `Pillaro.Dataverse.PluginFramework` | [Add the instructions](#3-add-the-instructions-to-an-existing-solution) |
+| A project referencing `Pillaro.Dataverse.PluginFramework` | [Get an existing solution ready](#3-get-an-existing-solution-ready) |
 | Dataverse plugins without the framework | [Plugins without the framework](#6-plugins-without-the-framework) |
 | None of these | [Create a solution](#2-create-a-solution) |
 
@@ -50,38 +49,36 @@ the user has not seen the name, the folder and the commands.
    `dotnet new uninstall Pillaro.Dataverse.PluginTemplate.DotNetNew` until it is gone and install it again.
    If the build reports a missing .NET Framework 4.6.2 targeting pack, the user installs the
    ".NET Framework 4.6.2 Developer Pack".
-4. **Check the result:** the build has no errors, and `AGENTS.md`, `.pillaro/ai/` and `.claude/skills/` are in
-   the folder. If they are missing, the template is older than 1.1.0: continue with
-   [Add the instructions](#3-add-the-instructions-to-an-existing-solution).
+4. **Check the result:** the build has no errors and the projects reference `Pillaro.Dataverse.PluginFramework`
+   1.3.0 or newer. If the version is older, an old template was used: uninstall it as above and tell the user
+   before you create the solution again.
 5. Continue with [Settings](#4-settings).
 
 Do not add plugins or tasks of your own at this point, and leave the example ones in place.
 
-## 3. Add the instructions to an existing solution
+## 3. Get an existing solution ready
 
-The instructions need `Pillaro.Dataverse.PluginFramework` **1.3.0 or newer** (a `1.3.0-rc` counts). Read the version
-in the project files.
+Read the version of `Pillaro.Dataverse.PluginFramework` in the project files, and of
+`Pillaro.Dataverse.PluginFramework.Testing` in the test project. Planning works with any version. Building needs
+**1.3.0 or newer** (a `1.3.0-rc` counts): only from there can registration be checked offline and a deployment be
+held to the dev environment.
 
-1. **Older version:** propose the update of `Pillaro.Dataverse.PluginFramework` in every project that references it and
-   of `Pillaro.Dataverse.PluginFramework.Testing` in the test project. Read the
-   [changelog](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/CHANGELOG.md) and name what
-   concerns this solution. Update only after the user's yes, with `dotnet add <project> package <id>`; projects
-   in the old non-SDK format are updated by the user in Visual Studio.
-2. **Build the solution.** The build generates `Tools/AI/` in the project that holds the logic, and `Tools/ILMerge/`,
-   `Tools/Deployment/` and `PillaroSettings.json` where they are missing, so their absence before the build is not a
-   fault. If the build fails, find the cause and report it; ask before you change project files.
-3. **Write the instructions** with the script from that folder:
+1. **Older version:** propose the update of both packages in every project that references them. Say which feature
+   needs it, from the version table in [`AGENTS.md`](references/AGENTS.md), and point the user to the
+   framework's changelog on GitHub. Update only after the user's yes, with `dotnet add <project> package <id>`;
+   projects in the old non-SDK format are updated by the user in Visual Studio.
+2. **Build the solution.** The build generates `Tools/` folders and `PillaroSettings.json` where they are missing, so
+   their absence before the build is not a fault. If the build fails, find the cause and report it; ask before
+   you change project files.
+3. **Check what an older template left out** and offer to fix it:
+   - the `Plugins` project declares `ProxyTypesAssemblyAttribute` (PF-BUILD-006);
+   - the `Logic` project sets `EnableDefaultCompileItems` to `false`;
+   - namespaces do not contain `.Logic.Logic`;
+   - git ignores `appsettings.Development.json`, and the file is not committed.
+4. Continue with [Settings](#4-settings).
 
-   ```text
-   powershell -NoProfile -ExecutionPolicy Bypass -File <project>/Tools/AI/SyncAiInstructions.ps1
-   ```
-
-   It writes `AGENTS.md`, `CLAUDE.md`, `.pillaro/`, `.claude/skills/`, `.agents/skills/` and the Copilot files into the
-   solution root. The team's own text in `AGENTS.md`, `CLAUDE.md` and `.github/copilot-instructions.md` is kept.
-4. Check the project paths in `.pillaro/project-setup.md`. Then check what `AGENTS.md` says about projects generated from
-   an older template (`ProxyTypesAssemblyAttribute`, `EnableDefaultCompileItems`), and that git ignores
-   `appsettings.Development.json`. Report what is missing and offer to fix it.
-5. Continue with [Settings](#4-settings).
+Colleagues who use GitHub Copilot or Codex without this plugin can get the same rules into the solution: the user
+runs `Tools/AI/SyncAiInstructions.bat`, which the build generates in the `Logic` project. Mention it, do not run it.
 
 ## 4. Settings
 
@@ -97,8 +94,8 @@ production URL.
 
 These steps stay with the user. List the ones that are not done:
 
-- Import the framework's managed solution into the dev environment
-  ([guide](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/plugins/getting-started.md#1-import-the-framework-solution)).
+- Import the framework's managed solution into the dev environment. The guide for the user is *Getting Started* in
+  the framework's documentation on GitHub.
 - Put the connection string into the `DV_CONN` environment variable for deployment, and into
   `appsettings.Development.json` or `ConnectionStrings__Dataverse` for the tests. Check that git ignores
   `appsettings.Development.json`; if not, add it to `.gitignore`.
@@ -110,14 +107,12 @@ Then report in a few lines what was created, what is left for the user, and the 
 
 ## 5. Work in the solution
 
-- **New requirements:** use the solution's `dataverse-plugin-plan` skill. It writes a plan and no code; the user
-  approves it.
-- **An approved plan:** use the solution's `dataverse-plugin-build` skill. It writes the tests and the code, deploys
-  to the dev environment and runs the tests there.
+- **New requirements:** use `dataverse-plugin-plan`. It writes a plan and no code; the user approves it.
+- **An approved plan:** use `dataverse-plugin-build`. It writes the tests and the code, deploys to the dev
+  environment and runs the tests there.
 
-If these skills are not offered in this session, because the solution was created a moment ago or lies in a
-subfolder, read `AGENTS.md` and `.claude/skills/<skill>/SKILL.md` in the solution and follow them from the solution
-root. For later work, tell the user to open a new session in that folder.
+A solution created from the template has skills with the same names. They are the same skills in the version of
+its framework; use either, never both for one plan.
 
 If the user already described requirements, go straight on to the plan. Never write plugin code without an approved
 plan.

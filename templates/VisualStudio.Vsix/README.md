@@ -45,7 +45,7 @@ This folder contains the files that should be common for all template types.
 The Visual Studio-specific overlay is read from:
 
 ```text
-templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/template/ProjectTemplates/Pillaro.Dataverse.PluginTemplate
+templates/VisualStudio.Vsix/template/ProjectTemplates/Pillaro.Dataverse.PluginTemplate
 ```
 
 This overlay contains Visual Studio-specific files, mainly:
@@ -59,7 +59,7 @@ The build prepares a temporary template folder by copying the shared source firs
 Prepared output location:
 
 ```text
-templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/obj/PreparedTemplate/Pillaro.Dataverse.PluginTemplate
+templates/VisualStudio.Vsix/obj/PreparedTemplate/Pillaro.Dataverse.PluginTemplate
 ```
 
 This is handled by:
@@ -75,7 +75,7 @@ The prepared template folder is packed into a Visual Studio project template ZIP
 Generated ZIP path:
 
 ```text
-templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/ProjectTemplates/Pillaro.Dataverse.PluginTemplate.zip
+templates/VisualStudio.Vsix/ProjectTemplates/Pillaro.Dataverse.PluginTemplate.zip
 ```
 
 This is handled by:
@@ -106,7 +106,7 @@ The package can then be installed into Visual Studio 2022.
 
 ```text
 templates/
-└── Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/
+└── VisualStudio.Vsix/
     ├── build/
     │   ├── PrepareVisualStudioTemplate.ps1
     │   ├── PackProjectTemplate.ps1
@@ -154,7 +154,7 @@ Those files should live in `Pillaro.Dataverse.PluginTemplate.Source`.
 From the repository root:
 
 ```powershell
-dotnet build "templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj" `
+dotnet build "templates/VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj" `
   /p:ArtifactsDirectory="artifacts/templates"
 ```
 

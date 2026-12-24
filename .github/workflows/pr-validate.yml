@@ -104,6 +104,20 @@ jobs:
         shell: pwsh
         run: ./scripts/Update-TemplateAiInstructions.ps1 -Check -Configuration ${{ env.CONFIGURATION }} -NoBuild
 
+      # The agent plugin in plugin/ is generated from the same sources.
+      - name: Check the agent plugin is up to date
+        shell: pwsh
+        run: ./scripts/Update-AgentPlugin.ps1 -Check
+
+      # Claude Code and VS Code install the plugin by cloning the repository into the user's profile. There Git on Windows
+      # refuses a path over 260 characters, and about 110 of them belong to the profile.
+      - name: Check no path is too long to install the plugin on Windows
+        shell: pwsh
+        run: |
+          $long = @(git -c core.quotepath=off ls-files | Where-Object { $_.Length -gt 145 })
+          $long | ForEach-Object { Write-Host "::error::Path longer than 145 characters: $_" }
+          if ($long.Count -gt 0) { exit 1 }
+
       - name: Note what this job does not cover
         if: always()
         shell: pwsh

@@ -27,9 +27,9 @@ $relativePaths = @(
     'templates/Pillaro.Dataverse.PluginTemplate.DotNetNew/template/ProjectTemplate/Logic/Pillaro.Dataverse.PluginTemplate.Logic.csproj',
     'templates/Pillaro.Dataverse.PluginTemplate.DotNetNew/template/ProjectTemplate/Plugins/Pillaro.Dataverse.PluginTemplate.Plugins.csproj',
     'templates/Pillaro.Dataverse.PluginTemplate.DotNetNew/template/ProjectTemplate/Tests/Pillaro.Dataverse.PluginTemplate.Tests.csproj',
-    'templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/template/ProjectTemplates/Pillaro.Dataverse.PluginTemplate/Logic/Pillaro.Dataverse.PluginTemplate.Logic.csproj',
-    'templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/template/ProjectTemplates/Pillaro.Dataverse.PluginTemplate/Plugins/Pillaro.Dataverse.PluginTemplate.Plugins.csproj',
-    'templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/template/ProjectTemplates/Pillaro.Dataverse.PluginTemplate/Tests/Pillaro.Dataverse.PluginTemplate.Tests.csproj'
+    'templates/VisualStudio.Vsix/template/ProjectTemplates/Pillaro.Dataverse.PluginTemplate/Logic/Pillaro.Dataverse.PluginTemplate.Logic.csproj',
+    'templates/VisualStudio.Vsix/template/ProjectTemplates/Pillaro.Dataverse.PluginTemplate/Plugins/Pillaro.Dataverse.PluginTemplate.Plugins.csproj',
+    'templates/VisualStudio.Vsix/template/ProjectTemplates/Pillaro.Dataverse.PluginTemplate/Tests/Pillaro.Dataverse.PluginTemplate.Tests.csproj'
 )
 
 # The closing quote after the package id keeps the framework pattern from also matching
