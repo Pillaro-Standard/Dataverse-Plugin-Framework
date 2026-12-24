@@ -1,6 +1,7 @@
 ---
 name: dataverse-plugin-framework
 description: "Sets up C# solutions for Dataverse / Dynamics 365 plugins on the open-source Pillaro Dataverse Plugin Framework. Use when someone wants to create a new Dataverse plugin project or solution, get an existing solution on the framework ready for planning and building plugins, or update the framework in it. Creates the solution from the framework's template, builds it and fills in the dev environment settings. Shows what it will do and asks before it changes anything. For requirements use dataverse-plugin-plan, for an approved plan dataverse-plugin-build."
+allowed-tools: Read(~/.claude/plugins/**/dataverse-plugin-framework/**)
 ---
 
 # Set up a solution on the Pillaro Dataverse Plugin Framework
