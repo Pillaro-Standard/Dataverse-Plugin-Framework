@@ -160,7 +160,7 @@ copies from the framework''s examples; replace the links with your own files onc
     $evaluator = {
         param($match)
         Convert-Link $map $sourcePath $targetPath $match.Groups[1].Value $match.Groups[2].Value
-    }.GetNewClosure()
+    }
     $text = [regex]::Replace($text, '\[([^\]\n]*(?:\n[^\]\n]+)?)\]\(([^)\s]+)\)', $evaluator)
 
     $text = $text.Replace('`docs/ai/rules/', '`references/rules/').Replace('`docs/ai/analysis-workflow.md`', '`references/analysis-workflow.md`')
