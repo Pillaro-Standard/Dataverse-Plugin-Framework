@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Agent plugin
+
+- The plugin in `plugin/` (1.1.0) contains everything it asks an agent to follow: the skills `dataverse-plugin-plan` and `dataverse-plugin-build`, the rules and the reference examples, next to the setup skill. Before, it created a solution and handed over to instructions from the NuGet package, which the rules of Claude's plugin directory do not allow. `scripts/Update-AgentPlugin.ps1` generates the copies from the same sources as `ai-sync`, and the PR build checks them.
+- The plugin also installs in VS Code with GitHub Copilot: `plugin/plugin.json` is the portable Agent Plugins manifest, generated from the Claude one. The setup skill no longer runs a script from the NuGet package, and `plugin/PRIVACY.md` says what data goes where.
+- Fixed: on Windows the plugin could not be installed from GitHub in Claude Code or VS Code, because cloning this repository failed with "Filename too long". The VSIX template project moved to `templates/VisualStudio.Vsix`, and the PR build checks the length of paths.
+
 ## 1.3.0
 
 AI instructions for Claude Code, GitHub Copilot and Codex ship with the framework, the CLI can check registration metadata offline, and the templates are fixed. There are no breaking changes for a project on 1.2.2. A project created from template 1.0.3 or older does not get the template fixes by updating the package: see *Templates* below, `ProxyTypesAssemblyAttribute` first, because without it early-bound calls fail at runtime.

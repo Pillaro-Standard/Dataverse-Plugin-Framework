@@ -54,8 +54,8 @@ concurrency:
 env:
   TEMPLATE_PACKAGE_ID: Pillaro.Dataverse.PluginTemplate.DotNetNew
   NUGET_SOURCE: https://api.nuget.org/v3/index.json
-  VSIX_PROJECT: templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj
-  PUBLISH_MANIFEST: templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/marketplace/visualstudio-extension.publish.json
+  VSIX_PROJECT: templates/VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj
+  PUBLISH_MANIFEST: templates/VisualStudio.Vsix/marketplace/visualstudio-extension.publish.json
 
 jobs:
   deploy:

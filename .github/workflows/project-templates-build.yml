@@ -40,7 +40,7 @@ env:
   TEMPLATE_NAME: Pillaro.Dataverse.PluginTemplate
   TEMPLATE_PACKAGE_ID: Pillaro.Dataverse.PluginTemplate.DotNetNew
   TEMPLATE_SHORT_NAME: pillaro-dataverse-plugin-dotnet
-  VSIX_PROJECT: templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj
+  VSIX_PROJECT: templates/VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj
   DOTNET_TEMPLATE_PROJECT: templates/Pillaro.Dataverse.PluginTemplate.DotNetNew/Pillaro.Dataverse.PluginTemplate.DotNetNew.csproj
 
 jobs:
@@ -136,7 +136,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
 
-          $manifestPath = 'templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/source.extension.vsixmanifest'
+          $manifestPath = 'templates/VisualStudio.Vsix/source.extension.vsixmanifest'
 
           [xml]$manifest = Get-Content -LiteralPath $manifestPath -Raw
           $ns = New-Object System.Xml.XmlNamespaceManager($manifest.NameTable)

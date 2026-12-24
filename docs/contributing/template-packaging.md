@@ -15,6 +15,10 @@ The generated-project content has one source of truth and two delivery formats.
 | `Pillaro.Dataverse.PluginTemplate.DotNetNew` | `dotnet new` packaging metadata and CLI overlay | NuGet package `Pillaro.Dataverse.PluginTemplate.DotNetNew` |
 | `Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix` | Visual Studio packaging | VSIX on the Visual Studio Marketplace |
 
+The VSIX project is in the folder `templates/VisualStudio.Vsix`, shorter than its name on purpose. Agents install the plugin
+in `plugin/` by cloning this repository deep into the user's profile, and Git on Windows refuses a path over 260
+characters there. The PR build fails on a tracked path longer than 145 characters.
+
 `dotnet new` is the recommended path for new solutions. The VSIX exists for
 Visual Studio installability and Marketplace presence.
 
@@ -153,7 +157,7 @@ The VSIX project needs Visual Studio MSBuild (the VSSDK build tools); `dotnet
 build` alone is not enough.
 
 ```powershell
-dotnet build "templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj" `
+dotnet build "templates/VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj" `
   /p:ArtifactsDirectory="artifacts/templates"
 
 powershell -NoProfile -ExecutionPolicy Bypass `
