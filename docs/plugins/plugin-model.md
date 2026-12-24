@@ -187,10 +187,10 @@ Minimal example:
         public override void Register(IPluginRegistration registration)
         {
             registration
-                .OnCreate<Task>("8c46d6e6-3c25-4b9d-9264-6c0d02b4d2f1")
+                .OnCreate<Task>("00000000-0000-0000-0000-000000000000")
                 .PreOperation()
                 .Synchronous()
-                .WithName("My Custom Step Name")
+                .WithName($"{StepPrefix} task Create PreOperation Synchronous")
                 .Rank(1);
         }
     }

@@ -18,7 +18,7 @@ The goal is to keep plugin registration readable for developers while preserving
 
 ## Example
 
-The examples above use `Guid.Empty` placeholders intentionally. Replace them with real non-empty Dataverse step and image IDs before running deployment validation.
+The example below uses all-zero GUID placeholders (`"00000000-0000-0000-0000-000000000000"`) intentionally. Replace them with real non-empty Dataverse step and image IDs — the validator rejects `Guid.Empty` and these placeholder patterns.
 
 ```csharp
 using Pillaro.Dataverse.PluginFramework.PluginRegistrations;
@@ -47,6 +47,12 @@ public sealed class ContactPlugin : PluginBase
             .Synchronous()
             .Rank(1)
             .WhenChanged(Contact.Fields.FirstName, Contact.Fields.LastName);
+
+        registration
+            .OnCreate<Contact>("00000000-0000-0000-0000-000000000000")
+            .PreOperation()
+            .Synchronous()
+            .Rank(1);
 
         registration
             .OnUpdate<Contact>("00000000-0000-0000-0000-000000000000")
@@ -89,23 +95,23 @@ Use generic methods with early-bound entity types when you have generated entity
 
 ~~~csharp
 registration
-    .OnCreate<Contact>("4e56ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnCreate<Contact>("00000000-0000-0000-0000-000000000000")
     .PreValidation()
     .Synchronous();
 
 registration
-    .OnUpdate<Contact>("5056ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnUpdate<Contact>("00000000-0000-0000-0000-000000000000")
     .PreValidation()
     .Synchronous()
     .WhenChanged(c => c.FirstName, c => c.LastName);
 
 registration
-    .OnDelete<Contact>("6056ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnDelete<Contact>("00000000-0000-0000-0000-000000000000")
     .PreOperation()
     .Synchronous();
 
 registration
-    .OnMessage<Contact>("7056ef4c-0e08-f111-8407-000d3ab261ac", "MyCustomAction")
+    .OnMessage<Contact>("00000000-0000-0000-0000-000000000000", "MyCustomAction")
     .PreOperation()
     .Synchronous();
 ~~~
@@ -122,23 +128,23 @@ Use string-based overloads when:
 
 ~~~csharp
 registration
-    .OnCreate("contact", "4e56ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnCreate("contact", "00000000-0000-0000-0000-000000000000")
     .PreValidation()
     .Synchronous();
 
 registration
-    .OnUpdate("contact", "5056ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnUpdate("contact", "00000000-0000-0000-0000-000000000000")
     .PreValidation()
     .Synchronous()
     .WhenChanged("firstname", "lastname");
 
 registration
-    .OnDelete("contact", "6056ef4c-0e08-f111-8407-000d3ab261ac")
+    .OnDelete("contact", "00000000-0000-0000-0000-000000000000")
     .PreOperation()
     .Synchronous();
 
 registration
-    .OnMessage("contact", "7056ef4c-0e08-f111-8407-000d3ab261ac", "MyCustomAction")
+    .OnMessage("contact", "00000000-0000-0000-0000-000000000000", "MyCustomAction")
     .PreOperation()
     .Synchronous();
 ~~~
@@ -200,35 +206,10 @@ If you need to generate these types for your solution, see [Early-Bound Entity G
 
 ## Filtering Attributes
 
-Filtering attributes are stored on `sdkmessageprocessingstep.filteringattributes`, which Dataverse accepts for any message. They can be declared on every step this API can register, with either `WithFilteringAttributes(...)` or its alias `WhenChanged(...)`, and with either string constants or typed expressions.
+Filtering attributes are stored on `sdkmessageprocessingstep.filteringattributes`. Declare them with either `WithFilteringAttributes(...)` or its alias `WhenChanged(...)`, and with either string constants or typed expressions.
 
-For Create steps:
-
-~~~csharp
-// Early-bound with constants
-registration
-    .OnCreate<Contact>("00000000-0000-0000-0000-000000000000")
-    .PreValidation()
-    .Synchronous()
-    .Rank(1)
-    .WithFilteringAttributes(Contact.Fields.FirstName, Contact.Fields.LastName);
-
-// Early-bound with typed expressions
-registration
-    .OnCreate<Contact>("00000000-0000-0000-0000-000000000000")
-    .PreValidation()
-    .Synchronous()
-    .Rank(1)
-    .WithFilteringAttributes(c => c.FirstName, c => c.LastName);
-
-// String-based
-registration
-    .OnCreate("contact", "00000000-0000-0000-0000-000000000000")
-    .PreValidation()
-    .Synchronous()
-    .Rank(1)
-    .WithFilteringAttributes("firstname", "lastname");
-~~~
+> [!IMPORTANT]
+> Do not set filtering attributes on Create. The API accepts them there and Dataverse stores them, but the step runs on every Create, so use task validation to decide whether the task applies.
 
 For Update steps, use `WhenChanged(...)` or `WithFilteringAttributes(...)`. `WhenChanged(...)` is preferred for readability:
 
@@ -378,6 +359,85 @@ During deployment, a MainOperation registration keeps the plugin type in the man
 
 MainOperation registrations cannot define images and are supported only for Custom API messages - the validator rejects `MainOperation()` combined with the platform messages `Create`, `Update`, or `Delete`.
 
+## Step Naming
+
+Step names are set with `WithName(...)`.
+
+### Convention
+
+Use coordinates, not purpose:
+
+```text
+{StepPrefix} {entity} {Message} {Stage} {Mode}
+```
+
+For steps without a primary entity, such as custom API and custom action messages, drop the entity:
+
+```text
+{StepPrefix} {Message} {Stage} {Mode}
+```
+
+`{Stage}` and `{Mode}` use the same words as the fluent methods (`PreValidation`, `PreOperation`,
+`PostOperation`, `Synchronous`, `Asynchronous`) and `{entity}` is the logical name, so the name is
+derivable from the registration chain itself. That makes it reviewable: if the name and the chain
+disagree, one of them is wrong.
+
+```csharp
+registration
+    .OnUpdate<Contact>("00000000-0000-0000-0000-000000000000")
+    .PreOperation()
+    .Synchronous()
+    .WhenChanged(c => c.JobTitle)
+    .WithName($"{StepPrefix} contact Update PreOperation Synchronous")
+    .Rank(1);
+```
+
+The all-zero ID is a draft placeholder, as everywhere on this page: the developer supplies a new GUID
+before `validate`, which rejects the placeholder.
+
+`StepPrefix` is a constant on your solution `PluginBase`, so the solution name lives in one place:
+
+```csharp
+public abstract class PluginBase(string unsecureConfig, string secureConfig)
+    : Pillaro.Dataverse.PluginFramework.Plugins.PluginBase(unsecureConfig, secureConfig)
+{
+    protected const string StepPrefix = "YourSolution";
+}
+```
+
+The prefix keeps your steps together in flat Dataverse lists and separates them from Microsoft and
+ISV steps. Purpose belongs in the plugin and task class names, which Plugin Registration Tool
+already shows above the step - repeating it in the step name creates a second place that drifts.
+
+### Always set the name
+
+`WithName(...)` is optional, but deployment only manages names that are set explicitly. Two
+consequences:
+
+- If the name is not set, deployment generates `{Message} {Entity} {Stage} {Mode}` **on create only**.
+  A step created before a naming convention changed keeps its original name forever.
+- An unmanaged name is never compared, so a name edited by hand in Plugin Registration Tool stays
+  as it is and the deployment diff will not report it.
+
+Setting the name explicitly makes it part of the diff, so drift shows up as a reported change.
+
+### Renaming and collisions
+
+Steps are matched by `stepId`, not by name, so renaming a step is safe: deployment updates the name
+of the existing step and never creates a duplicate. Name comparison ignores case, so a
+casing-only edit does not produce an update.
+
+Nothing enforces unique step names. The convention produces distinct names on its own unless two
+plugin classes register the same message, entity, stage and mode - in that case append the plugin
+class name to keep the list readable.
+
+> [!NOTE]
+> Step names are metadata for people reading Dataverse, not runtime diagnostics.
+> The framework diagnostic log identifies work by task name, entity, message, stage and mode;
+> the step name is not part of it. See [Logging](./logging.md).
+
+---
+
 ## Runtime vs Deployment Metadata
 
 The constructor remains responsible for runtime task registration:
@@ -391,6 +451,12 @@ The plugin `Register` method is responsible for deployment metadata only:
 ```csharp
 public override void Register(IPluginRegistration registration)
 {
+    // One step per message the task is registered for.
+    registration
+        .OnCreate<Contact>("00000000-0000-0000-0000-000000000000")
+        .PreOperation()
+        .Synchronous();
+
     registration
         .OnUpdate<Contact>("00000000-0000-0000-0000-000000000000")
         .PreOperation()
@@ -434,7 +500,7 @@ The deployment manifest validator enforces basic safety rules:
 - placeholder-looking GUIDs such as `00000000-0000-0000-0000-000000000001` are rejected.
 - synchronous Update steps on an entity should define filtering attributes; `WhenChanged(...)` is preferred for readability and typed update flow.
 - filtering attributes are supported for every message. Use `WithFilteringAttributes(...)` or `WhenChanged(...)`.
-- image keys (entity alias, defaulting to the image name) must be unique within the pre-image collection and within the post-image collection of a step. The same key may appear in both.
+- image keys (entity alias, defaulting to the image name) must be unique within the pre-image collection and within the post-image collection of a step. The same key may appear in both. The key is also what the task looks up in `HasPreImage(...)` / `GetPreImage(...)` (default `"image"`) - the registration and the task are linked only by this string, so keep them identical.
 - image IDs must be unique across the manifest.
 - post-images are available only in the PostOperation stage; pre-images are valid in PreValidation, PreOperation and PostOperation.
 - Create steps cannot define pre-images (nor `Both` images, which include a pre-image).

@@ -453,7 +453,7 @@
 			<Version>4.3.2</Version>
 		</PackageReference>
 		<PackageReference Include="System.IO.Pipelines">
-			<Version>10.0.8</Version>
+			<Version>10.0.16</Version>
 		</PackageReference>
 		<PackageReference Include="System.Memory">
 			<Version>4.6.3</Version>
@@ -465,7 +465,7 @@
 			<Version>8.1.2</Version>
 		</PackageReference>
 		<PackageReference Include="System.Text.Json">
-			<Version>10.0.8</Version>
+			<Version>10.0.16</Version>
 		</PackageReference>
 		<PackageReference Include="System.ValueTuple">
 			<Version>4.6.2</Version>

@@ -1,0 +1,13 @@
+{
+  "name": "dataverse-plugin-framework",
+  "version": "1.0.0",
+  "icon": ".claude-plugin/icon.png",
+  "description": "Create and set up C# solutions for Dataverse / Dynamics 365 plugins on the open-source Pillaro Dataverse Plugin Framework, then plan, test and build plugins from plain-language requirements.",
+  "author": {
+    "name": "Pillaro"
+  },
+  "homepage": "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework",
+  "repository": "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework",
+  "license": "Apache-2.0",
+  "keywords": ["dataverse", "dynamics-365", "power-platform", "plugins", "crm", "csharp"]
+}

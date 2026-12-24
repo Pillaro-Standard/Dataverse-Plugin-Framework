@@ -13,6 +13,7 @@ A task-based framework for building predictable and testable Microsoft Dataverse
 - Structured logging and conventions suitable for diagnostics and automated testing.
 - Opinionated helpers for common scenarios (e.g. autonumbering, entity images, deterministic execution patterns).
 - Generated local tooling for early-bound entity generation through Power Platform CLI (`pac modelbuilder`).
+- Instructions for AI agents (Claude Code, GitHub Copilot, Codex) that match the package version.
 
 ---
 
@@ -187,6 +188,17 @@ Recommended tools:
 
 - Plugin Registration Tool
 - generated `Tools/Deployment/DeployPlugins.bat` or `Tools/Deployment/DeployPlugins.ps1`
+
+---
+
+## Build with AI
+
+From version 1.3.0 the package generates `Tools/AI/SyncAiInstructions.bat`. Run it once, and again after each
+package update: it writes the instructions for Claude Code, GitHub Copilot and Codex into the solution
+root. `dataverse-plugin-plan` turns plain-language requirements into a plan you approve;
+`dataverse-plugin-build` writes the tests and the code, deploys to your dev environment and runs the tests.
+
+Guide: [Build plugins with AI](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/ai/README.md)
 
 ---
 

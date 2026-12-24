@@ -5,7 +5,7 @@ namespace Pillaro.Dataverse.PluginFramework.Cli.PluginCommands;
 
 internal static class DataverseSdkConnectionFactory
 {
-    public static IOrganizationServiceAsync2 Create(DataverseConnectionOptions options)
+    public static ServiceClient Create(DataverseConnectionOptions options)
     {
         ServiceClient.MaxConnectionTimeout = TimeSpan.FromMinutes(30);
         return CreateFromConnectionString(options.SdkConnectionString!);

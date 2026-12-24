@@ -122,10 +122,14 @@ files. The pipeline stamps them from the `frameworkVersion` parameter via
 files is missing, has no Pillaro package reference left to stamp, or ends up on a
 version other than the one requested.
 
-`frameworkVersion` is required for `packageType: release` and optional otherwise;
-when it is blank the committed versions are used unchanged. The value committed in
-the repository is therefore only a fallback for local builds, and should be the
-latest published stable release.
+`frameworkVersion` is required for `packageType: rc` and `release`; the pipeline
+rejects a blank value before it builds anything. A release candidate built on the
+committed fallback would ship current AI instructions with an older framework, and
+with a Testing package that ignores `ExpectedEnvironmentUrl` (PF-ENV-006). For `ci`
+and `preview` the parameter is optional; when it is blank the committed versions are
+used unchanged. The value committed in the repository is therefore only a fallback
+for `ci`, `preview` and local builds, and should be the latest published stable
+release.
 
 Pin rather than float. `Version="1.*"` would keep the template current on its own,
 but the `Plugins` project ILMerges the framework into a single signed assembly that

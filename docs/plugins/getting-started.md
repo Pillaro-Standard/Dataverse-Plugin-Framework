@@ -51,6 +51,10 @@ Template links:
 > Use the [Visual Studio VSIX template](https://marketplace.visualstudio.com/items?itemName=Pillaro.PillaroDataversePluginVisualStudioTemplate) when you specifically need an installable Visual Studio extension or Marketplace presence.
 > For everyday project creation, the [`dotnet new` template](https://www.nuget.org/packages/Pillaro.Dataverse.PluginTemplate.DotNetNew) is the recommended starting point.
 
+> [!TIP]
+> Want Claude Code, GitHub Copilot or Codex to write the plugins? Set up the solution with this guide, then
+> continue with [Build plugins with AI](../ai/README.md).
+
 ---
 
 ## ⚙️ Prerequisites
@@ -192,7 +196,7 @@ Example:
 
     <ProjectReference Include="..\YourSolution.Logic\YourSolution.Logic.csproj" />
 
-### 4.3 Install the plugin package
+### 4.4 Install the plugin package
 
 Add the plugin package to the `Plugins` project.
 
@@ -234,23 +238,38 @@ Or use Visual Studio signing support.
 
 ## 6. Review the generated tooling
 
-After installing the plugin package into the `Plugins` project and rebuilding it, package-managed resources are generated in that project:
+After installing the plugin package and rebuilding, package-managed resources are generated — but not all in the same project, because `Logic` and `Plugins` play different roles:
+
+In the `Plugins` project (deployment concerns):
 
     Tools/Deployment/
     Tools/ILMerge/
-    Tools/EarlyBound/
     PillaroSettings.json
-
-These resources are added by the package and include:
 
 - deployment wrappers and deployment README in `Tools/Deployment/`
 - ILMerge binaries and post-build action templates in `Tools/ILMerge/`
-- early-bound generation helper files in `Tools/EarlyBound/`
 - deployment settings in `PillaroSettings.json`
+
+In the `Logic` project (early-bound generation, §6.3):
+
+    Tools/EarlyBound/
+
+- early-bound generation helper files, because generated entity classes are consumed by tasks and features in `Logic`
+
+Also in the `Logic` project (AI instructions, framework 1.3.0 or newer):
+
+    Tools/AI/
+
+- `SyncAiInstructions.bat`, which writes the instructions for AI agents into the solution root; see [Build plugins with AI](../ai/README.md)
+
+> [!IMPORTANT]
+> Do not generate early-bound classes in `Plugins`. The template ships with
+> `PillaroGenerateEarlyBoundTools` set to `false` in the `Plugins` project for exactly this reason —
+> the tooling should exist in one place only. See [Early-Bound Entity Generation](./early-bound-generation.md).
 
 > [!NOTE]
 > The generated files are created by the package targets after rebuild.
-> If Visual Studio does not show them immediately, enable **Show All Files** and include the generated `Tools` folder and `PillaroSettings.json` if you want them tracked with your plugin project.
+> If Visual Studio does not show them immediately, enable **Show All Files** and include the generated `Tools` folder and `PillaroSettings.json` if you want them tracked with your project.
 
 ### 6.1 Choose the correct ILMerge post-build action
 
@@ -322,13 +341,13 @@ The scripts no longer depend on `$(TargetDir)`, `$(TargetFileName)`, or `$(Proje
 
 ### 6.3 Generate early-bound classes
 
-The package-generated early-bound tooling uses Power Platform CLI (`pac modelbuilder`) to generate strongly typed Dataverse entity classes.
+The package-generated early-bound tooling uses Power Platform CLI (`pac modelbuilder`) to generate strongly typed Dataverse entity classes. It lives in the `Logic` project (§3.2), not in `Plugins`.
 
 Configure:
 
     Tools/EarlyBound/EarlyBoundSettings.json
 
-Then authenticate with Power Platform CLI and run from the plugin project root:
+Then authenticate with Power Platform CLI and run from the `Logic` project root:
 
     .\Tools\EarlyBound\GenerateEarlyBound.bat
 
@@ -436,13 +455,17 @@ Example:
         public override void Register(IPluginRegistration registration)
         {
             registration
-                .OnCreate<Task>("8c46d6e6-3c25-4b9d-9264-6c0d02b4d2f1")
+                .OnCreate<Task>("00000000-0000-0000-0000-000000000000")
                 .PreOperation()
                 .Synchronous()
                 .Rank(1);
         }
     }
 
+
+The step ID is a placeholder. Generate a new GUID for every step and image (for example `New-Guid`)
+and put it in place before you build and deploy — the registration validator rejects the all-zero
+value, and copying an ID from documentation or another solution takes over that solution's step.
 
 This example shows the basic plugin pattern:
 
@@ -466,7 +489,7 @@ If you don't have early-bound entity types or prefer explicit logical names, you
     public override void Register(IPluginRegistration registration)
     {
         registration
-            .OnCreate("task", "8c46d6e6-3c25-4b9d-9264-6c0d02b4d2f1")
+            .OnCreate("task", "00000000-0000-0000-0000-000000000000")
             .PreOperation()
             .Synchronous()
             .Rank(1);
@@ -578,6 +601,7 @@ Continue with:
 - [Early-Bound Entity Generation](./early-bound-generation.md)
 - [Deployment Plugins](./deployment-plugins.md)
 - [Testing Overview](../tests/testing.md)
+- [Build plugins with AI](../ai/README.md)
 
 > [!NOTE]
 > Plugin documentation lives under `/docs/plugins/`.

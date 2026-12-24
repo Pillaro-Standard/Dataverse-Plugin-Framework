@@ -23,7 +23,7 @@ on:
           - rc
           - release
       frameworkVersion:
-        description: 'Framework package version the generated projects reference. Required for a release.'
+        description: 'Framework package version the generated projects reference. Required for rc and release.'
         required: false
         default: ''
         type: string
@@ -75,6 +75,13 @@ jobs:
             throw "baseVersion must be Major.Minor.Patch, for example 1.0.3. Got '$baseVersion'."
           }
 
+          # Checked here, before anything is built. An rc or a release is meant for users, and
+          # its AI instructions describe the framework version it ships with, so it must not
+          # fall back to whatever version happens to be committed.
+          if ($packageType -in @('rc', 'release') -and [string]::IsNullOrWhiteSpace('${{ inputs.frameworkVersion }}')) {
+            throw "frameworkVersion is required for packageType '$packageType'. The generated projects must pin the framework version the template was validated against instead of whatever happens to be committed."
+          }
+
           $parts = $baseVersion.Split('.')
           $major = [int]$parts[0]
           $minor = [int]$parts[1]
@@ -115,10 +122,7 @@ jobs:
           $frameworkVersion = '${{ inputs.frameworkVersion }}'
 
           if ([string]::IsNullOrWhiteSpace($frameworkVersion)) {
-            if ('${{ inputs.packageType }}' -eq 'release') {
-              throw "frameworkVersion is required for packageType 'release'. A released template must pin the framework version it was validated against instead of whatever happens to be committed."
-            }
-
+            # Only ci and preview get here: the input validation step rejects a blank value for rc and release.
             Write-Host "frameworkVersion was not supplied. Generated projects keep the version committed in the repository."
             exit 0
           }

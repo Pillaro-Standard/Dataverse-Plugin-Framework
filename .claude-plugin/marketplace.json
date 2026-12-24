@@ -1,0 +1,14 @@
+{
+  "name": "pillaro",
+  "description": "Claude Code plugins from Pillaro for building Dataverse / Dynamics 365 plugins.",
+  "owner": {
+    "name": "Pillaro"
+  },
+  "plugins": [
+    {
+      "name": "dataverse-plugin-framework",
+      "source": "./plugin",
+      "description": "Create and set up C# solutions for Dataverse / Dynamics 365 plugins on the open-source Pillaro Dataverse Plugin Framework, then plan, test and build plugins from plain-language requirements."
+    }
+  ]
+}

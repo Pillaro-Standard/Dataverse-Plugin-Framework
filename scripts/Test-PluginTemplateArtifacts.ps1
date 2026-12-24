@@ -510,6 +510,27 @@ function Invoke-VisualStudioTemplateSmoke {
         Assert-PathExists -Path $requiredPath -Description 'Generated template file'
     }
 
+    # $safeprojectname$ is the subproject's name here (X.Logic), so a source file that adds the project
+    # suffix itself ends up in X.Logic.Logic. That builds, but Logic.Contact no longer resolves to the
+    # early-bound type in X.Logic, which is the form the AI rules and the examples use.
+    foreach ($check in @(
+        @{ Path = "$SmokeProjectName.Logic\Plugins\PluginBase.cs"; Expected = "namespace $SmokeProjectName.Logic.Plugins;" },
+        @{ Path = "$SmokeProjectName.Logic\Plugins\PluginBase.cs"; Expected = "StepPrefix = ""$SmokeProjectName"";" },
+        @{ Path = "$SmokeProjectName.Logic\Plugins\ExamplePlugin.cs"; Expected = "namespace $SmokeProjectName.Logic.Plugins;" },
+        @{ Path = "$SmokeProjectName.Logic\Tasks\Example\ExampleTask.cs"; Expected = "namespace $SmokeProjectName.Logic.Tasks.Example;" },
+        # The template cannot put a .gitignore in the solution root, so the Tests project carries its own:
+        # its local settings file holds the connection string.
+        @{ Path = "$SmokeProjectName.Tests\.gitignore"; Expected = "`nappsettings.Development.json" },
+        @{ Path = "$SmokeProjectName.Tests\TestAutofacModule.cs"; Expected = "namespace $SmokeProjectName.Tests;" },
+        @{ Path = "$SmokeProjectName.Tests\Tests\TestBase.cs"; Expected = "namespace $SmokeProjectName.Tests.Tests;" },
+        @{ Path = "$SmokeProjectName.Tests\Tests\ConnectionTests.cs"; Expected = "namespace $SmokeProjectName.Tests.Tests;" }
+    )) {
+        $content = Get-Content -LiteralPath (Join-Path $generatedRoot $check.Path) -Raw
+        if (-not $content.Contains($check.Expected)) {
+            throw "Generated file '$($check.Path)' does not contain '$($check.Expected)'."
+        }
+    }
+
     Invoke-CheckedCommand -FilePath 'dotnet' -Arguments @('new', 'sln', '--name', $SmokeProjectName) -WorkingDirectory $generatedRoot
 
     $solution = Get-ChildItem -LiteralPath $generatedRoot -Filter "$SmokeProjectName.sln" -File | Select-Object -First 1
@@ -523,6 +544,9 @@ function Invoke-VisualStudioTemplateSmoke {
 
     $slnPath = $solution.FullName
     Invoke-CheckedCommand -FilePath 'dotnet' -Arguments (@('sln', $slnPath, 'add') + $projectFiles) -WorkingDirectory $generatedRoot
+
+    # Build as a clean checkout does: the git-ignored local settings file is not there.
+    Get-ChildItem -LiteralPath $generatedRoot -Recurse -File -Filter 'appsettings.Development.json' | Remove-Item -Force
 
     $msbuild = Get-MSBuildPath
     Invoke-CheckedCommand -FilePath $msbuild -Arguments @(

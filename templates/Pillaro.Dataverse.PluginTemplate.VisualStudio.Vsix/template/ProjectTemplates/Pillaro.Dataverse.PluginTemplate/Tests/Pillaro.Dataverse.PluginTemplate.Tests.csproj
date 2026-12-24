@@ -18,11 +18,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<None Include=".gitignore" />
 		<None Include="appsettings.json">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
 
-		<None Include="appsettings.Development.json">
+		<!-- Local settings, git-ignored: optional, so a clean checkout builds. -->
+    <None Include="appsettings.Development.json" Condition="Exists('appsettings.Development.json')">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
 		</None>

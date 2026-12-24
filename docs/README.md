@@ -16,6 +16,7 @@
 | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
 | 💬 [Questions & Discussions](#-questions--discussions)     | Ask questions, share ideas, and report issues in the repository discussions |
 | 🚀 [Plugin Development](#-plugin-development)              | Build and structure Dataverse plugins with the framework                    |
+| 🤖 [Build with AI](#-build-with-ai)                        | Let Claude Code, GitHub Copilot or Codex plan, build and test plugins       |
 | 🧱 [Generated Tooling](#-generated-tooling)                | Use package-generated local tools for ILMerge, deployment, and early-bound generation |
 | 🧩 [Project Templates](#-project-templates)                | Start new solutions with the recommended [dotnet new](https://www.nuget.org/packages/Pillaro.Dataverse.PluginTemplate.DotNetNew) or [Visual Studio VSIX](https://marketplace.visualstudio.com/items?itemName=Pillaro.PillaroDataversePluginVisualStudioTemplate) template |
 | 🚚 [Deployment Plugins](#-deployment-plugins)              | Deploy plugins precisely, repeatably, and without accidental duplicates      |
@@ -77,15 +78,29 @@ Use this section when you are building Dataverse plugins with the framework.
 
 ---
 
+## 🤖 Build with AI
+
+Use this section when you want an AI agent to turn requirements into tested plugins.
+
+| Document | Description | Status |
+|---|---|---|
+| [Build plugins with AI](./ai/README.md) | Get the instructions into your solution, set up the dev environment, plan and build | ✅ |
+| [Analysis → Plugin → Task Workflow](./ai/analysis-workflow.md) | How a plain-language requirement becomes a plan of plugins, tasks and tests | ✅ |
+| [Rule catalog](./ai/rules/) | The rules the agents follow, with stable IDs | ✅ |
+| [Verification commands](./ai/verify.md) | Exact commands for build, registration checks, deployment and tests | ✅ |
+
+---
+
 ## 🧱 Generated Tooling
 
 The framework package creates local tooling in consuming plugin projects after rebuild. These tools help developers keep repeatable project operations close to the plugin source code.
 
-Generated tooling covers three areas:
+Generated tooling covers four areas:
 
 - `Tools/ILMerge/` - prepared merge tooling and post-build action templates for producing one deployable Dataverse plugin assembly
 - `Tools/Deployment/` - deployment wrappers for publishing the plugin assembly and synchronizing registration metadata
 - `Tools/EarlyBound/` - Power Platform CLI wrapper and settings for generating strongly typed Dataverse entity classes
+- `Tools/AI/` - script that writes the AI instructions into the solution root
 
 | Document | Description | Status |
 |---|---|---|
@@ -172,7 +187,7 @@ Use this section when you need release and versioning information for the framew
 
 | Document | Description | Status |
 |---|---|---|
-| [Versioning](./VERSIONING.md) | Versioning strategy and release model | ✅ |
+| [Versioning](./versioning.md) | Versioning strategy and release model | ✅ |
 | [Changelog](../CHANGELOG.md) | Release notes and change history | ✅ |
 | [CI/CD Pipelines](./ci-cd-pipelines.md) | Automated testing, building, and packaging | ✅ |
 | [AppSource Submission](./marketplace-appsource.md) | Publishing the framework to Microsoft AppSource | ✅ |
@@ -215,6 +230,12 @@ Repository-level policies and contribution guidance.
 7. [Data Access](./plugins/data-access.md)
 8. [DataService](./plugins/data-service.md)
 9. [Early-Bound Entity Generation](./plugins/early-bound-generation.md)
+
+### I want an AI agent to build plugins
+
+1. [Build plugins with AI](./ai/README.md)
+2. [Analysis → Plugin → Task Workflow](./ai/analysis-workflow.md)
+3. [Deployment Plugins](./plugins/deployment-plugins.md)
 
 ### I want to deploy plugins
 

@@ -197,6 +197,10 @@ function Invoke-CheckedCommand {
     }
 
     Push-Location $WorkingDirectory
+    # The exit code decides. Windows PowerShell turns any stderr line of a native command into a
+    # terminating error under 'Stop' - newer dotnet SDKs write an empty one on success.
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     try {
         if ($SuppressOutput) {
             & $FilePath @Arguments *> $null
@@ -205,12 +209,15 @@ function Invoke-CheckedCommand {
             & $FilePath @Arguments
         }
 
-        if ($LASTEXITCODE -ne 0) {
-            throw "Command failed with exit code $LASTEXITCODE`: $FilePath $($Arguments -join ' ')"
-        }
+        $exitCode = $LASTEXITCODE
     }
     finally {
+        $ErrorActionPreference = $previousPreference
         Pop-Location
+    }
+
+    if ($exitCode -ne 0) {
+        throw "Command failed with exit code $exitCode`: $FilePath $($Arguments -join ' ')"
     }
 }
 
@@ -236,12 +243,37 @@ function Test-DotNetTemplatePackage {
             'content\Pillaro.Dataverse.PluginTemplate\Plugins\Pillaro.Dataverse.PluginTemplate.Plugins.csproj',
             'content\Pillaro.Dataverse.PluginTemplate\Tests\Pillaro.Dataverse.PluginTemplate.Tests.csproj',
             'content\Pillaro.Dataverse.PluginTemplate\.vscode\settings.json',
-            'content\Pillaro.Dataverse.PluginTemplate\.vscode\extensions.json'
+            'content\Pillaro.Dataverse.PluginTemplate\.vscode\extensions.json',
+            # AI instructions (scripts/Update-TemplateAiInstructions.ps1)
+            'content\Pillaro.Dataverse.PluginTemplate\AGENTS.md',
+            'content\Pillaro.Dataverse.PluginTemplate\CLAUDE.md',
+            'content\Pillaro.Dataverse.PluginTemplate\.github\copilot-instructions.md',
+            'content\Pillaro.Dataverse.PluginTemplate\.pillaro\project-setup.md',
+            'content\Pillaro.Dataverse.PluginTemplate\.pillaro\ai\manifest.json',
+            'content\Pillaro.Dataverse.PluginTemplate\.claude\skills\dataverse-plugin-plan\SKILL.md',
+            'content\Pillaro.Dataverse.PluginTemplate\.agents\skills\dataverse-plugin-plan\SKILL.md'
         )
 
         $missing = $requiredEntries | Where-Object { -not $entries.ContainsKey($_) }
         if ($missing) {
             throw "Template package is missing required files: $($missing -join ', ')"
+        }
+
+        # Every managed AI file the snapshot's manifest lists must be in the package; a file dropped by
+        # an ignore rule or a pack item otherwise reaches users as a broken reference.
+        $aiManifestReader = New-Object System.IO.StreamReader($entries['content\Pillaro.Dataverse.PluginTemplate\.pillaro\ai\manifest.json'].Open())
+        try {
+            $aiManifest = $aiManifestReader.ReadToEnd() | ConvertFrom-Json
+        }
+        finally {
+            $aiManifestReader.Dispose()
+        }
+
+        $missingAiFiles = @($aiManifest.Files) |
+            ForEach-Object { 'content\Pillaro.Dataverse.PluginTemplate\' + ($_ -replace '/', '\') } |
+            Where-Object { -not $entries.ContainsKey($_) }
+        if ($missingAiFiles) {
+            throw "Template package is missing AI instruction files listed in .pillaro/ai/manifest.json: $($missingAiFiles -join ', ')"
         }
 
         $templateJsonEntry = $entries['content\Pillaro.Dataverse.PluginTemplate\.template.config\template.json']
@@ -323,6 +355,13 @@ function Invoke-DotNetNewSmoke {
     Assert-PathExists -Path (Join-Path $generatedRoot "Plugins\$SmokeProjectName.Plugins.csproj") -Description 'Generated Plugins project'
     Assert-PathExists -Path (Join-Path $generatedRoot "Tests\$SmokeProjectName.Tests.csproj") -Description 'Generated Tests project'
 
+    # The local settings file holds the connection string, so git must ignore it from the first commit.
+    $gitignorePath = Join-Path $generatedRoot '.gitignore'
+    Assert-PathExists -Path $gitignorePath -Description 'Generated .gitignore'
+    if (@(Get-Content -LiteralPath $gitignorePath) -notcontains 'appsettings.Development.json') {
+        throw "Generated .gitignore does not ignore appsettings.Development.json."
+    }
+
     $vscodeSettings = Join-Path $generatedRoot '.vscode\settings.json'
     if (Test-Path -LiteralPath $vscodeSettings) {
         $settingsContent = Get-Content -LiteralPath $vscodeSettings -Raw
@@ -335,6 +374,10 @@ function Invoke-DotNetNewSmoke {
         @{
             Path = Join-Path $generatedRoot 'Logic\Plugins\PluginBase.cs'
             Expected = "namespace $SmokeProjectName.Logic.Plugins;"
+        },
+        @{
+            Path = Join-Path $generatedRoot 'Logic\Plugins\PluginBase.cs'
+            Expected = "StepPrefix = ""$SmokeProjectName"";"
         },
         @{
             Path = Join-Path $generatedRoot 'Logic\Plugins\ExamplePlugin.cs'
@@ -362,11 +405,11 @@ function Invoke-DotNetNewSmoke {
         Assert-PathExists -Path $check.Path -Description 'Generated template file'
         $content = Get-Content -LiteralPath $check.Path -Raw
         if ($content -notmatch [Regex]::Escape($check.Expected)) {
-            throw "Generated file '$($check.Path)' does not contain expected namespace '$($check.Expected)'."
+            throw "Generated file '$($check.Path)' does not contain '$($check.Expected)'."
         }
 
-        if ($content -match '\$safeprojectname\$') {
-            throw ('Generated file ''' + $check.Path + ''' still contains literal "$safeprojectname$".')
+        if ($content -match '\$(ext_)?safeprojectname\$') {
+            throw ('Generated file ''' + $check.Path + ''' still contains a literal project name placeholder.')
         }
     }
 
@@ -408,6 +451,9 @@ function Invoke-DotNetNewSmoke {
         }
 
         try {
+            # Build as a clean checkout does: the git-ignored local settings file is not there.
+            Get-ChildItem -LiteralPath $generatedRoot -Recurse -File -Filter 'appsettings.Development.json' | Remove-Item -Force
+
             $msbuild = Get-MSBuildPath
             Invoke-CheckedCommand -FilePath $msbuild -Arguments @(
                 $solution.FullName,

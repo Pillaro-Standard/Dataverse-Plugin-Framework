@@ -297,7 +297,7 @@ When you run the workflow manually, GitHub Actions prompts for `baseVersion` and
 |-----------|---------|
 | `baseVersion` | Base version entered at dispatch time for both template packages, in `Major.Minor.Patch` format |
 | `packageType` | Determines whether the NuGet template version becomes `ci`, `preview`, `rc`, or `release` |
-| `frameworkVersion` | Framework package version the generated projects reference; required for a `release` |
+| `frameworkVersion` | Framework package version the generated projects reference; required for `rc` and `release` |
 
 ### Template Execution Flow
 

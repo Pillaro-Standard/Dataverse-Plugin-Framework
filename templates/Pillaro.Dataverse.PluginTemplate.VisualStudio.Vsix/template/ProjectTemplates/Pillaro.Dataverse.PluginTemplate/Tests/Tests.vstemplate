@@ -16,6 +16,7 @@
              ReplaceParameters="true">
 
       <ProjectItem ReplaceParameters="true">TestAutofacModule.cs</ProjectItem>
+      <ProjectItem ReplaceParameters="false">.gitignore</ProjectItem>
       <ProjectItem ReplaceParameters="false">appsettings.json</ProjectItem>
       <ProjectItem ReplaceParameters="false">appsettings.Development.json</ProjectItem>
 

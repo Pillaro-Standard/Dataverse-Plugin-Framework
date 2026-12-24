@@ -183,6 +183,14 @@ This ensures:
 
 ---
 
+## Claude Code Plugin
+
+The Claude Code plugin in `plugin/` has its own version, `version` in
+`plugin/.claude-plugin/plugin.json`. Raise it in every change to `plugin/`: users who have the plugin
+installed get a change only when that version changes. A framework release alone does not need it.
+
+---
+
 ## Version Source
 
 The base version (e.g. `1.1.0`) is defined centrally in the repository.

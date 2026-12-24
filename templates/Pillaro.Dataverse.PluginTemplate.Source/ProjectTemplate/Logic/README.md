@@ -17,6 +17,7 @@ It lives in the **Logic** project so users see it where they spend the most time
 6. Configure the local Dataverse connection in `<YourSolutionName>.Tests\appsettings.Development.json`.
 7. Do not commit `appsettings.Development.json`.
 8. Run the `Connect_Should_Return_Valid_UserId` test to verify the Dataverse connection.
+9. Make sure the AI instructions are in the solution root (`AGENTS.md`) — see section 11.
 
 ---
 
@@ -213,7 +214,9 @@ can contain local connection strings, client secrets, user-specific configuratio
 
 It should not be committed to the repository.
 
-Add it to `.gitignore`:
+Projects created from the template already ignore it: `dotnet new` in the `.gitignore` of the solution root,
+Visual Studio in the `.gitignore` of the **Tests** project. In a project created from template 1.0.3 or older,
+add it to `.gitignore` yourself:
 
 ```gitignore
 # Local development settings
@@ -226,7 +229,7 @@ If the file has already been committed, remove it from git tracking while keepin
 git rm --cached appsettings.Development.json
 ```
 
-Then commit the `.gitignore` change.
+Then commit the `.gitignore` change. The file stays in the git history, so replace the client secret it contained.
 
 ---
 
@@ -248,7 +251,28 @@ It is copied into the `Plugins` project before `PostBuildEvent` runs, so the pos
 
 ---
 
-## 11. Additional documentation
+## 11. AI instructions (Claude Code, GitHub Copilot, Codex)
+
+The framework ships instructions that let an AI coding agent work by its rules: `AGENTS.md`,
+`CLAUDE.md` and `.github/copilot-instructions.md` in the solution root, rules in `.pillaro/ai/`, and
+two skills: `/dataverse-plugin-plan` turns requirements into a plan you approve, and
+`/dataverse-plugin-build` writes the tests and the code, deploys to your dev environment and runs the
+tests. For the deployment, set your dev environment's URL once: `expectedEnvironmentUrl` in
+`Plugins/PillaroSettings.json` and `ExpectedEnvironmentUrl` in `Tests/appsettings.json`.
+
+A solution created with `dotnet new` has them from the start. A solution created from the Visual
+Studio template gets them by running, once after the first build:
+
+```text
+Logic\Tools\AI\SyncAiInstructions.bat
+```
+
+Run it again after every update of the `Pillaro.Dataverse.PluginFramework` package, and commit the
+result. Details: `Tools\AI\README.md`.
+
+---
+
+## 12. Additional documentation
 
 Detailed documentation is available in the generated tool folders:
 
@@ -269,7 +293,7 @@ These documents describe:
 
 ---
 
-## 12. More information
+## 13. More information
 
 More information about Pillaro Labs and our work is available at:
 
