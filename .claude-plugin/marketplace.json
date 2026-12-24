@@ -8,7 +8,7 @@
     {
       "name": "dataverse-plugin-framework",
       "source": "./plugin",
-      "description": "Build Dataverse / Dynamics 365 plugins with the Pillaro Dataverse Plugin Framework: from a consultant's requirements to a plan you approve, then tests, implementation and deployment to your dev environment."
+      "description": "Create and set up C# solutions for Dataverse / Dynamics 365 plugins on the open-source Pillaro Dataverse Plugin Framework, then plan, test and build plugins from plain-language requirements."
     }
   ]
 }

@@ -46,7 +46,7 @@ AI instructions for Claude Code, GitHub Copilot and Codex ship with the framewor
 
 ### Claude Code plugin
 
-- New Claude Code plugin marketplace in this repository (`.claude-plugin/marketplace.json`) with the `dataverse-plugin-framework` plugin: `/plugin install dataverse-plugin-framework --marketplace Pillaro-Standard/Dataverse-Plugin-Framework`. Its one skill checks where a solution stands — instructions already synced, framework without instructions, no solution yet, or plugins without the framework — and leads to the template or to `SyncAiInstructions.bat`. The workflow skills and rules stay in the package, so they always match the framework version the solution uses.
+- New Claude Code plugin marketplace in this repository (`.claude-plugin/marketplace.json`) with the `dataverse-plugin-framework` plugin: `/plugin install dataverse-plugin-framework --marketplace Pillaro-Standard/Dataverse-Plugin-Framework`. Its one skill creates a solution from the template, or updates the framework in an existing one and adds the instructions, fills in the dev environment settings and starts the plan. It shows the commands and asks before it changes anything. The workflow skills and rules stay in the package, so they always match the framework version the solution uses.
 
 ### Documentation
 
