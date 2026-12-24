@@ -355,6 +355,13 @@ function Invoke-DotNetNewSmoke {
     Assert-PathExists -Path (Join-Path $generatedRoot "Plugins\$SmokeProjectName.Plugins.csproj") -Description 'Generated Plugins project'
     Assert-PathExists -Path (Join-Path $generatedRoot "Tests\$SmokeProjectName.Tests.csproj") -Description 'Generated Tests project'
 
+    # The local settings file holds the connection string, so git must ignore it from the first commit.
+    $gitignorePath = Join-Path $generatedRoot '.gitignore'
+    Assert-PathExists -Path $gitignorePath -Description 'Generated .gitignore'
+    if (@(Get-Content -LiteralPath $gitignorePath) -notcontains 'appsettings.Development.json') {
+        throw "Generated .gitignore does not ignore appsettings.Development.json."
+    }
+
     $vscodeSettings = Join-Path $generatedRoot '.vscode\settings.json'
     if (Test-Path -LiteralPath $vscodeSettings) {
         $settingsContent = Get-Content -LiteralPath $vscodeSettings -Raw

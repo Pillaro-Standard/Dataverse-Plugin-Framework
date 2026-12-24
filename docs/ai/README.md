@@ -40,8 +40,8 @@ The agent can plan without any of this. It needs it to write tests, deploy and r
 3. In the test project's `appsettings.json`, set `ExpectedEnvironmentUrl` to the same URL.
 4. Put the connection string where the tools read it: the `DV_CONN` environment variable for deployment,
    `appsettings.Development.json` or the `ConnectionStrings__Dataverse` variable for the tests. Never paste
-   it into the chat. Only the `dotnet new` template git-ignores `appsettings.Development.json`; in any other
-   solution, add it to `.gitignore` first.
+   it into the chat. Projects from the templates git-ignore `appsettings.Development.json`; in a solution from
+   template 1.0.3 or older, or without a template, add it to `.gitignore` first.
 5. Sign in with `pac auth create`, so the agent can generate missing early-bound types.
 
 > [!IMPORTANT]

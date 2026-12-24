@@ -18,6 +18,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<None Include=".gitignore" />
 		<None Include="appsettings.json">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>

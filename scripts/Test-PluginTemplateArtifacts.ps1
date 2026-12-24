@@ -518,6 +518,9 @@ function Invoke-VisualStudioTemplateSmoke {
         @{ Path = "$SmokeProjectName.Logic\Plugins\PluginBase.cs"; Expected = "StepPrefix = ""$SmokeProjectName"";" },
         @{ Path = "$SmokeProjectName.Logic\Plugins\ExamplePlugin.cs"; Expected = "namespace $SmokeProjectName.Logic.Plugins;" },
         @{ Path = "$SmokeProjectName.Logic\Tasks\Example\ExampleTask.cs"; Expected = "namespace $SmokeProjectName.Logic.Tasks.Example;" },
+        # The template cannot put a .gitignore in the solution root, so the Tests project carries its own:
+        # its local settings file holds the connection string.
+        @{ Path = "$SmokeProjectName.Tests\.gitignore"; Expected = "`nappsettings.Development.json" },
         @{ Path = "$SmokeProjectName.Tests\TestAutofacModule.cs"; Expected = "namespace $SmokeProjectName.Tests;" },
         @{ Path = "$SmokeProjectName.Tests\Tests\TestBase.cs"; Expected = "namespace $SmokeProjectName.Tests.Tests;" },
         @{ Path = "$SmokeProjectName.Tests\Tests\ConnectionTests.cs"; Expected = "namespace $SmokeProjectName.Tests.Tests;" }

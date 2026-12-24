@@ -1,0 +1,3 @@
+# Local settings - can hold connection strings and secrets, never commit them.
+appsettings.Development.json
+appsettings.*.local.json

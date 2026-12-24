@@ -214,7 +214,9 @@ can contain local connection strings, client secrets, user-specific configuratio
 
 It should not be committed to the repository.
 
-Add it to `.gitignore`:
+Projects created from the template already ignore it: `dotnet new` in the `.gitignore` of the solution root,
+Visual Studio in the `.gitignore` of the **Tests** project. In a project created from template 1.0.3 or older,
+add it to `.gitignore` yourself:
 
 ```gitignore
 # Local development settings
@@ -227,7 +229,7 @@ If the file has already been committed, remove it from git tracking while keepin
 git rm --cached appsettings.Development.json
 ```
 
-Then commit the `.gitignore` change.
+Then commit the `.gitignore` change. The file stays in the git history, so replace the client secret it contained.
 
 ---
 
