@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0-rc
+## 1.3.0
 
 AI instructions for Claude Code, GitHub Copilot and Codex ship with the framework, the CLI can check registration metadata offline, and the templates are fixed. There are no breaking changes for a project on 1.2.2. A project created from template 1.0.3 or older does not get the template fixes by updating the package: see *Templates* below, `ProxyTypesAssemblyAttribute` first, because without it early-bound calls fail at runtime.
 

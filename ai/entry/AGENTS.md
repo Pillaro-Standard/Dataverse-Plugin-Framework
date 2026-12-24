@@ -90,7 +90,7 @@ packages and a partial upgrade leaves them different:
 |---|---|
 | Update queue `TaskContext.AddEntityToUpdate(...)` (PF-DATA-010), `WithBothImage(...)`, `ServiceUser` | 1.2.0 — on older versions the queue is never written; update the target directly instead |
 | CLI `manifest` / `validate`; early-bound namespace default without `.EarlyBound`; these AI instructions | 1.3.0, release candidates included |
-| `deploy --require-expected-environment` (PF-PROC-005) | 1.3.0, from `1.3.0-rc.5`. An older CLI refuses the option with exit code 2: do not deploy, report it |
+| `deploy --require-expected-environment` (PF-PROC-005) | 1.3.0. An older CLI refuses the option with exit code 2: do not deploy, report it |
 | `ExpectedEnvironmentUrl` check in the test fixture (PF-ENV-006) | `Pillaro.Dataverse.PluginFramework.Testing` in the **test project** — a separate package from the framework — 1.3.0, release candidates included. With an older one the setting is ignored: no integration tests, only the offline build |
 
 A project created from the Visual Studio template 1.0.3 or older has a doubled `Logic` in its
