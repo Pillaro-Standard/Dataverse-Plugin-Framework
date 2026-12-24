@@ -101,7 +101,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "examples", "examples", "{20
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "templates", "templates", "{D9E2BBDF-2EFE-4A06-924C-C1684226F641}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix", "templates\Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix\Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj", "{9172461A-9D9B-2969-D2D5-C61BDDA1B8B4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix", "templates\VisualStudio.Vsix\Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj", "{9172461A-9D9B-2969-D2D5-C61BDDA1B8B4}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pillaro.Dataverse.PluginTemplate.Source", "templates\Pillaro.Dataverse.PluginTemplate.Source\Pillaro.Dataverse.PluginTemplate.Source.csproj", "{1332D3FC-022B-47DA-88A5-C3508B7A5003}"
 EndProject

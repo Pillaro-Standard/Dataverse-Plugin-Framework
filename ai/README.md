@@ -28,3 +28,6 @@ When writing these sources:
 - After changing anything under `docs/ai/`, `.github/instructions/` or `ai/`, run
   `scripts/Update-TemplateAiInstructions.ps1` and commit the result. The project template carries a
   snapshot of the instructions, and the PR build fails when it is out of date.
+- Then run `scripts/Update-AgentPlugin.ps1` and raise `version` in `plugin/.claude-plugin/plugin.json`. The agent
+  plugin in [`plugin/`](../plugin/README.md) contains the same skills, rules and examples, so that it works without
+  anything from outside. The PR build checks this copy too.

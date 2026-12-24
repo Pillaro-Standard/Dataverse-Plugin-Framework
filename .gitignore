@@ -364,6 +364,7 @@ FodyWeavers.xsd
 !templates/Pillaro.Dataverse.PluginTemplate.Source/ProjectTemplate/LICENSE.txt
 # Reference copies of the examples in the template's AI instructions (ai-sync output)
 !/templates/Pillaro.Dataverse.PluginTemplate.Source/ProjectTemplate/.pillaro/ai/examples/*.cs.txt
+!/plugin/skills/*/references/examples/*.cs.txt
 *.bak
 /examples/Pillaro.Dataverse.PluginFramework.Examples.Tests/appsettings.Development.json
 /tests/Pillaro.Dataverse.PluginFramework.Tests/appsettings.Development.json
@@ -375,5 +376,5 @@ FodyWeavers.xsd
 tools/nuget.exe
 /templates.zip
 /artifacts/templates/
-/templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/ProjectTemplates/Pillaro.Dataverse.PluginTemplate.zip
+/templates/VisualStudio.Vsix/ProjectTemplates/Pillaro.Dataverse.PluginTemplate.zip
 /docs/.obsidian

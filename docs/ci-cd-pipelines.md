@@ -85,7 +85,7 @@ workflow refuses to tag a version that is not on nuget.org, so it has to come la
 ### Publishing the VSIX
 
 `Project Templates – Deploy` publishes the Marketplace listing with `VsixPublisher.exe`
-and `templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/marketplace/visualstudio-extension.publish.json`.
+and `templates/VisualStudio.Vsix/marketplace/visualstudio-extension.publish.json`.
 Two things about that are worth knowing before changing it:
 
 - The tool comes from the `Microsoft.VSSDK.BuildTools` package, the same one that builds
@@ -304,8 +304,8 @@ When you run the workflow manually, GitHub Actions prompts for `baseVersion` and
 1. **Checkout**: Fetches the repository with full history
 2. **SDK Installation**: Installs .NET SDK 8.x
 3. **Version Calculation**: Determines the shared base version, then derives the VSIX and NuGet package versions
-4. **Manifest stamping**: Writes the computed version into `templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/source.extension.vsixmanifest`
-5. **VSIX build**: Builds `templates/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj`
+4. **Manifest stamping**: Writes the computed version into `templates/VisualStudio.Vsix/source.extension.vsixmanifest`
+5. **VSIX build**: Builds `templates/VisualStudio.Vsix/Pillaro.Dataverse.PluginTemplate.VisualStudio.Vsix.csproj`
 6. **VSIX validation**: Confirms the ZIP and VSIX outputs are complete and smoke-buildable
 7. **NuGet restore**: Restores the `dotnet new` template project
 8. **NuGet pack**: Creates the `Pillaro.Dataverse.PluginTemplate.DotNetNew` template package

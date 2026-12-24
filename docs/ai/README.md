@@ -22,12 +22,17 @@ Run the script again after every package update. Commit what it writes, and star
 the skills are loaded. Content you add to `AGENTS.md`, `CLAUDE.md` or `.github/copilot-instructions.md`
 outside the marked block is kept.
 
-In Claude Code, the [plugin](../../plugin/README.md) does all of this for you. Install it and ask for a new Dataverse
-plugin project, or to get an existing solution ready. It shows the commands and asks before it changes anything:
+**In Claude Code and VS Code you can install a [plugin](../../plugin/README.md) instead.** It has the same skills and rules
+in it, and it can also create the solution or get an existing one ready. It shows the commands and asks before it
+changes anything.
 
-```text
-/plugin install dataverse-plugin-framework --marketplace Pillaro-Standard/Dataverse-Plugin-Framework
-```
+- Claude Code:
+
+  ```text
+  /plugin install dataverse-plugin-framework --marketplace Pillaro-Standard/Dataverse-Plugin-Framework
+  ```
+
+- VS Code with GitHub Copilot: [install the plugin](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3DPillaro-Standard%252FDataverse-Plugin-Framework%26plugin%3Ddataverse-plugin-framework)
 
 ---
 

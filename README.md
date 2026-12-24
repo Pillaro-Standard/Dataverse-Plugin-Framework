@@ -44,8 +44,10 @@ the version of the framework it uses:
 A solution created with `dotnet new` has the instructions from the start. In any other solution on
 framework 1.3.0 or newer, run `Tools\AI\SyncAiInstructions.bat` in the `Logic` project.
 
-**[Build plugins with AI](docs/ai/README.md)** is the full guide. In Claude Code, a plugin creates the
-solution for you, or adds the instructions to an existing one:
+**[Build plugins with AI](docs/ai/README.md)** is the full guide.
+
+You can also install the same skills as a [plugin](plugin/README.md), which creates the solution for you too. In
+VS Code with GitHub Copilot, [install it here](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3DPillaro-Standard%252FDataverse-Plugin-Framework%26plugin%3Ddataverse-plugin-framework). In Claude Code:
 
 ```text
 /plugin install dataverse-plugin-framework --marketplace Pillaro-Standard/Dataverse-Plugin-Framework
