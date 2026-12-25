@@ -60,10 +60,10 @@ follow is in this folder. The assistant works in your project with your tools:
 - **The framework's command-line tool**, part of its NuGet package, checks the registration and deploys to Dataverse.
 - **`pac modelbuilder`** reads table definitions from Dataverse and generates C# classes.
 
-In Claude Code the skills may read this plugin's own folder without asking (`allowed-tools`); every other permission is
-yours to give. The assistant asks before it creates or updates a solution, and it builds only a plan you approved. It deploys
+In Claude Code the skills may read files without asking (`allowed-tools: Read`), because their rules are in the plugin's
+folder, outside your project. Every other permission is yours to give. The assistant asks before it creates or updates a solution, and it builds only a plan you approved. It deploys
 only to the dev environment you named in the settings; the tool refuses any other. It never asks for a connection string or a password
-in the chat. Nothing is sent to Pillaro, see [Privacy](PRIVACY.md).
+in the chat. Nothing is sent to Pillaro, see [Privacy](https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/ai/plugin-privacy.md).
 
 The template also puts instructions for AI agents into the new solution (`AGENTS.md`, `CLAUDE.md`, `.pillaro/`), so
 that colleagues without this plugin work by the same rules. They are plain text files you can read, change or delete.

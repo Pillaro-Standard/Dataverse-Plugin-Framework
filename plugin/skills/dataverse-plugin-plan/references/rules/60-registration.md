@@ -3,7 +3,7 @@
 # Registration Metadata — highest-risk area for AI output
 
 > [!IMPORTANT]
-> Read [`AGENTS.md`](../../references/AGENTS.md) first. This file is one entry in its rule catalog.
+> Read [`framework-rules.md`](../../references/framework-rules.md) first. This file is one entry in its rule catalog.
 > Full model: Plugin Registration API.
 
 | ID | Rule | Source |
