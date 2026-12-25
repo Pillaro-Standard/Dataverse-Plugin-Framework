@@ -211,6 +211,8 @@ Repository-level policies and contribution guidance.
 | Document | Description | Status |
 |---|---|---|
 | [Contributing](./CONTRIBUTING.md) | Basic contribution process and expectations | ✅ |
+| [Template packaging](./contributing/template-packaging.md) | How the project templates are built and delivered | ✅ |
+| [Agent plugin and its catalogs](./contributing/agent-plugin.md) | How the plugin for Claude Code and VS Code is changed, tested and listed | ✅ |
 | [Security](./SECURITY.md) | Vulnerability reporting and security handling | ✅ |
 | [Code of Conduct](./CODE_OF_CONDUCT.md) | Community behavior expectations | ✅ |
 | [License](../LICENSE) | Repository license | ✅ |

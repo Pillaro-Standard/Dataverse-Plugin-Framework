@@ -147,8 +147,9 @@ production):
 
 `docs/ai/`, `.github/instructions/` and [`ai/`](./ai/) are also the sources of the instructions every
 solution built on the framework gets through `pillaro-dv ai-sync` — see [`ai/README.md`](./ai/README.md).
-After changing any of them, run `scripts/Update-TemplateAiInstructions.ps1` and commit the result;
-the PR build fails when the template's snapshot is out of date.
+After changing any of them, run `scripts/Update-TemplateAiInstructions.ps1` and
+`scripts/Update-AgentPlugin.ps1`, raise the version in `plugin/.claude-plugin/plugin.json` and commit the
+result; the PR build fails when the template or the [plugin](./docs/contributing/agent-plugin.md) is out of date.
 
 ## ➡️ Related documents
 
