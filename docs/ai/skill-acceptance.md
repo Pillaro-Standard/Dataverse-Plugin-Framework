@@ -43,7 +43,7 @@ Scenario 7 ends before the tests run by design, and scenario 8 before the deploy
 
 ## Next
 
-A `pillaro-review` skill could compare the approved plan with the diff, the tests, the runtime
+A `dataverse-plugin-review` skill could compare the approved plan with the diff, the tests, the runtime
 registrations and the generated manifest — catching omissions that a valid manifest alone cannot
 show. A diagnostic skill can follow once this baseline is repeatable.
 

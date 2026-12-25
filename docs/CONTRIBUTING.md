@@ -37,6 +37,11 @@ By participating in this project, you agree to abide by our [Code of Conduct](./
 
 ~~~
 ├── src/                    # Framework source code
+├── tools/                  # Command-line tool (deploy, manifest, validate, ai-sync)
+├── templates/              # Project templates (dotnet new, Visual Studio)
+├── ai/                     # AI instructions for solutions built on the framework
+├── plugin/                 # Agent plugin for Claude Code and VS Code
+├── power-platform-solutions/ # Exported Dataverse solutions
 ├── examples/               # Example implementations
 ├── tests/                  # Test projects
 └── docs/                   # Documentation
@@ -242,3 +247,5 @@ Thank you for contributing to Pillaro Dataverse Plugin Framework!
 - [Security](./SECURITY.md) - Vulnerability reporting and security considerations.
 - [CI/CD Pipelines](./ci-cd-pipelines.md) - Build, test, and packaging automation.
 - [Versioning Strategy](./versioning.md) - Release and version management.
+- [Agent plugin and its catalogs](./contributing/agent-plugin.md) - Changing, testing and listing the plugin.
+- [Template packaging](./contributing/template-packaging.md) - How the project templates are built.
