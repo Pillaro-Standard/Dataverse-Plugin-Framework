@@ -3,7 +3,7 @@
 # Plugin Classes
 
 > [!IMPORTANT]
-> Read [`AGENTS.md`](../../references/AGENTS.md) first. This file is one entry in its rule catalog.
+> Read [`framework-rules.md`](../../references/framework-rules.md) first. This file is one entry in its rule catalog.
 
 | ID | Rule | Source |
 |---|---|---|

@@ -46,10 +46,10 @@ Never copy a step or image GUID from them (PF-REG-003).
 
 | Reference | File | What it shows |
 |---|---|---|
-| Task that validates | [`ValidateNames.cs`](../references/examples/ValidateNames.cs.txt) | the chain decides when to check, `DoExecute()` checks the rule and throws `DataverseValidationException` |
-| Task that writes | [`RecordJobTitleChange.cs`](../references/examples/RecordJobTitleChange.cs.txt) | primary constructor, `Logic.Contact.Fields` constants, update queue |
-| Task with pre-image | [`ArchiveDeletedContact.cs`](../references/examples/ArchiveDeletedContact.cs.txt) | a precondition in the chain, reading the pre-image |
-| Plugin | [`ContactPlugin.cs`](../references/examples/ContactPlugin.cs.txt) | `RegisterTask<T>(...)` aligned with `Register(...)`, typed selectors, step names, images |
-| Test | [`ArchiveDeletedContactTests.cs`](../references/examples/ArchiveDeletedContactTests.cs.txt) | test class shape, repositories, `CreateTestEntity(...)`, re-reading after the act |
-| Rejection test | [`ValidateNamesTests.cs`](../references/examples/ValidateNamesTests.cs.txt) | asserting `FaultException<OrganizationServiceFault>` and the user's message |
-| Test data repository | [`ContactRepository.cs`](../references/examples/ContactRepository.cs.txt) | `GetNew(...)` with a record valid for every task |
+| Task that validates | [`ValidateNames.cs`](../references/examples/ValidateNames.cs.md) | the chain decides when to check, `DoExecute()` checks the rule and throws `DataverseValidationException` |
+| Task that writes | [`RecordJobTitleChange.cs`](../references/examples/RecordJobTitleChange.cs.md) | primary constructor, `Logic.Contact.Fields` constants, update queue |
+| Task with pre-image | [`ArchiveDeletedContact.cs`](../references/examples/ArchiveDeletedContact.cs.md) | a precondition in the chain, reading the pre-image |
+| Plugin | [`ContactPlugin.cs`](../references/examples/ContactPlugin.cs.md) | `RegisterTask<T>(...)` aligned with `Register(...)`, typed selectors, step names, images |
+| Test | [`ArchiveDeletedContactTests.cs`](../references/examples/ArchiveDeletedContactTests.cs.md) | test class shape, repositories, `CreateTestEntity(...)`, re-reading after the act |
+| Rejection test | [`ValidateNamesTests.cs`](../references/examples/ValidateNamesTests.cs.md) | asserting `FaultException<OrganizationServiceFault>` and the user's message |
+| Test data repository | [`ContactRepository.cs`](../references/examples/ContactRepository.cs.md) | `GetNew(...)` with a record valid for every task |

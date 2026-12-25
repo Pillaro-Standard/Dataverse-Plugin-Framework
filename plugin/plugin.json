@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dataverse-plugin-framework",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Turn plain-language requirements into tested C# plugins for Dataverse / Dynamics 365, on the open-source Pillaro Dataverse Plugin Framework: set up the solution, plan, write tests and code, deploy to dev.",
   "homepage": "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework",
   "repository": "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework",

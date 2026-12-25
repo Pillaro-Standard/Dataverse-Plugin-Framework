@@ -3,7 +3,7 @@
 # Analysis → Plugin → Task Workflow
 
 > [!IMPORTANT]
-> Read [`AGENTS.md`](../references/AGENTS.md) first. This document is the detail behind its
+> Read [`framework-rules.md`](../references/framework-rules.md) first. This document is the detail behind its
 > "Analysis → plugin → task workflow" section, written so a **consultant or analyst who does not
 > write C#** can drive it, with an AI agent doing the breakdown and, later, the implementation.
 
@@ -264,7 +264,7 @@ automatically by file path. None of these may contradict this file or [the rules
 
 ## ➡️ Related
 
-- [AGENTS.md](../references/AGENTS.md)
+- [framework-rules.md](../references/framework-rules.md)
 - Acceptance checks for the AI skills — the same requests in every assistant
 - [Rule catalog](../references/rules/)
 - AI instructions analysis §8 — the original design note this workflow implements

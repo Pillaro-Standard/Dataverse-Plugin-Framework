@@ -3,7 +3,7 @@
 # Data Access, Attribute Names, Early-Bound
 
 > [!IMPORTANT]
-> Read [`AGENTS.md`](../../references/AGENTS.md) first. This file is one entry in its rule catalog.
+> Read [`framework-rules.md`](../../references/framework-rules.md) first. This file is one entry in its rule catalog.
 
 | ID | Rule | Source |
 |---|---|---|
@@ -148,7 +148,7 @@ integration tests after adding only this attribute, with no code change. Check a
 
 ```csharp
 // ❌ Never "fix" it by rewriting writes to late-bound — that routes around a build defect
-// (hard boundary 2 in AGENTS.md) and leaves every other early-bound call in the solution broken.
+// (hard boundary 2 in framework-rules.md) and leaves every other early-bound call in the solution broken.
 var update = new Entity("account", ContextEntity.Id);
 update["emailaddress1"] = email;
 ```

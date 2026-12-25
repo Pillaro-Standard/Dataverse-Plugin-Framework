@@ -1,6 +1,6 @@
 {
   "name": "dataverse-plugin-framework",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "icon": ".claude-plugin/icon.png",
   "description": "Turn plain-language requirements into tested C# plugins for Dataverse / Dynamics 365, on the open-source Pillaro Dataverse Plugin Framework: set up the solution, plan, write tests and code, deploy to dev.",
   "author": {
