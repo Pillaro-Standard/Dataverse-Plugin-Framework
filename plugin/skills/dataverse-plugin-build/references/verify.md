@@ -3,7 +3,7 @@
 # Verification — exact commands
 
 > [!IMPORTANT]
-> Read [`AGENTS.md`](../references/AGENTS.md) first. This file gives literal commands, not descriptions —
+> Read [`framework-rules.md`](../references/framework-rules.md) first. This file gives literal commands, not descriptions —
 > "run the build" is not enough for an agent to act on reliably, especially on the Windows/MSBuild
 > stack this framework targets.
 
@@ -146,7 +146,7 @@ dotnet test "path\to\YourSolution.Tests\YourSolution.Tests.csproj" -c Debug --fi
 - `TestFixture` verifies the connected environment's host against `ExpectedEnvironmentUrl`
   (PF-ENV-006) and throws before any test body runs if they don't match. That exception means the
   connection string points somewhere unexpected — stop and tell a human, do not work around it.
-- A red test before implementation is expected and correct (TDD loop, see `AGENTS.md`). A red test
+- A red test before implementation is expected and correct (TDD loop, see `framework-rules.md`). A red test
   that stays red after implementation is fixed by fixing the task, never by editing the test
   (PF-ENV-007).
 
@@ -159,6 +159,6 @@ the behavior is not verified, never that the task is done.
 
 ## ➡️ Related
 
-- [AGENTS.md](../references/AGENTS.md)
+- [framework-rules.md](../references/framework-rules.md)
 - [Rule catalog](../references/rules/)
 - CONTRIBUTING

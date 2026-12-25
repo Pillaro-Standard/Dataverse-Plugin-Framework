@@ -1,7 +1,7 @@
 ---
 name: dataverse-plugin-framework
 description: "Sets up C# solutions for Dataverse / Dynamics 365 plugins on the open-source Pillaro Dataverse Plugin Framework. Use when someone wants to create a new Dataverse plugin project or solution, get an existing solution on the framework ready for planning and building plugins, or update the framework in it. Creates the solution from the framework's template, builds it and fills in the dev environment settings. Shows what it will do and asks before it changes anything. For requirements use dataverse-plugin-plan, for an approved plan dataverse-plugin-build."
-allowed-tools: Read(~/.claude/plugins/**/dataverse-plugin-framework/**)
+allowed-tools: Read
 ---
 
 # Set up a solution on the Pillaro Dataverse Plugin Framework
@@ -14,7 +14,7 @@ built. That work is done by the plugin's two other skills:
 - `dataverse-plugin-plan` turns requirements into a plan the user approves.
 - `dataverse-plugin-build` carries the approved plan out.
 
-The rules all three follow are part of this plugin: [`AGENTS.md`](references/AGENTS.md).
+The rules all three follow are part of this plugin: [`framework-rules.md`](references/framework-rules.md).
 
 ## 1. Find out where the user stands
 
@@ -65,7 +65,7 @@ Read the version of `Pillaro.Dataverse.PluginFramework` in the project files, an
 held to the dev environment.
 
 1. **Older version:** propose the update of both packages in every project that references them. Say which feature
-   needs it, from the version table in [`AGENTS.md`](references/AGENTS.md), and point the user to the
+   needs it, from the version table in [`framework-rules.md`](references/framework-rules.md), and point the user to the
    framework's changelog on GitHub. Update only after the user's yes, with `dotnet add <project> package <id>`;
    projects in the old non-SDK format are updated by the user in Visual Studio.
 2. **Build the solution.** The build generates `Tools/` folders and `PillaroSettings.json` where they are missing, so
