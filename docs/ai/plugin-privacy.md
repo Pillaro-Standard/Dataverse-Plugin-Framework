@@ -1,6 +1,6 @@
 # Privacy
 
-This page covers the *Dataverse Plugin Framework* agent plugin in this folder. Last changed: 24 December 2026.
+This page covers the *Dataverse Plugin Framework* agent plugin in [`plugin/`](../../plugin/README.md). Last changed: 24 December 2026.
 
 **Pillaro collects nothing through this plugin.** It is a set of text files with instructions. It has no server, no
 telemetry, no hooks and no MCP server, and it sends no data to Pillaro.

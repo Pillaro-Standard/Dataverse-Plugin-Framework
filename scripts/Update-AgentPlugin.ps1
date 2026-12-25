@@ -13,7 +13,7 @@
     plugin/plugin.json (the Agent Plugins format, read by VS Code and Copilot) is written from
     plugin/.claude-plugin/plugin.json (read by Claude), so the two never differ.
 
-    Written by hand, never touched here: plugin/README.md, plugin/PRIVACY.md, plugin/.claude-plugin/
+    Written by hand, never touched here: plugin/README.md, plugin/.claude-plugin/
     and plugin/skills/dataverse-plugin-framework/SKILL.md.
 
     The result is committed. Run this script after changing a source, and commit the result.

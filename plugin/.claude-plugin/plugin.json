@@ -10,7 +10,7 @@
   "repository": "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework",
   "documentationUrl": "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/ai/README.md",
   "supportUrl": "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/issues",
-  "privacyPolicyUrl": "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/plugin/PRIVACY.md",
+  "privacyPolicyUrl": "https://github.com/Pillaro-Standard/Dataverse-Plugin-Framework/blob/main/docs/ai/plugin-privacy.md",
   "license": "Apache-2.0",
   "keywords": ["dataverse", "dynamics-365", "power-platform", "plugins", "crm", "csharp"]
 }
